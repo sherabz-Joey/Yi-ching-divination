@@ -837,8 +837,8 @@ function calcLine(six) {
   const sum=c1+c2+c3;
   let type,yang,moving;
   if(sum===13){type='laoyang';yang=true;moving=true;}
-  else if(sum===17){type='shaoyang';yang=true;moving=false;}
-  else if(sum===21){type='shaoyin';yang=false;moving=false;}
+  else if(sum===17){type='shaoyin';yang=false;moving=false;}
+  else if(sum===21){type='shaoyang';yang=true;moving=false;}
   else if(sum===25){type='laoyin';yang=false;moving=true;}
   else return null;
   return {yang,moving,sum,type,parts:[p1,p2,p3]};
