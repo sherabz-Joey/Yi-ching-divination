@@ -65,12 +65,6 @@ body::after {
 }
 .question-field:focus { border-color:var(--gold); box-shadow:0 0 0 2px rgba(139,105,19,0.1); }
 .question-field::placeholder { color:rgba(92,89,84,0.35); font-size:13px; }
-.input-group { margin-bottom: 20px; }
-.input-group label { display: block; font-size: 13px; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; font-weight: 500; }
-.input-group input, .birth-select { width: 100%; padding: 12px 16px; background: #fefefe; border: 1px solid var(--border-light); border-radius: 6px; font-size: 15px; font-family: inherit; transition: 0.2s; }
-.input-group input:focus, .birth-select:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 2px rgba(139,105,19,0.1); }
-.birth-row { display: flex; gap: 16px; flex-wrap: wrap; }
-.birth-row .input-group { flex: 1; }
 .tip-box { display:flex; gap:12px; align-items:flex-start; padding:14px 18px; background:rgba(139,105,19,0.03); border:1px solid rgba(139,105,19,0.12); border-radius:4px; margin-top:16px; }
 .tip-icon { color:var(--gold); font-size:14px; flex-shrink:0; margin-top:1px; }
 .tip-text { font-size:12px; line-height:1.9; color:var(--ash); }
@@ -185,18 +179,6 @@ body::after {
 }
 .intuition-field:focus { border-color:var(--gold); box-shadow:0 0 0 2px rgba(139,105,19,0.1); }
 .intuition-field::placeholder { color:rgba(92,89,84,0.35); font-size:13px; }
-.birth-block {
-  background: rgba(139,105,19,0.03);
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
-}
-.birth-block p {
-  margin: 4px 0;
-  font-size: 13px;
-  color: var(--ash);
-}
 @media (max-width:480px) {
   .result-ab { gap: 16px; }
   .col-a, .col-b { padding: 20px 16px; }
@@ -219,7 +201,7 @@ body::after {
   <div class="step-dot" id="dot3"></div>
 </div>
 
-<!-- ══ 第零步：問題＋出生資料 ══ -->
+<!-- ══ 第零步：問題 ══ -->
 <div class="section active" id="sec0">
   <div class="quote-block">
     <p>《易經·繫辭》記載：「大衍之數五十，其用四十有九。」<br>傳統以四十九根蓍草起卦，三變成一爻，六爻成一卦。<br>此系統以兩位數字取代蓍草，保留完整的數理結構，讓占卜可隨時隨地進行。</p>
@@ -232,22 +214,6 @@ body::after {
     <p>在開始之前，請先平靜心緒，將心中的問題具體化。<br>問題越清晰，卦象的啟示也越明確。</p>
     <br>
     <textarea class="question-field" id="questionField" placeholder="請在此寫下您的問題……（例如：此次求職機會是否適合我？）" rows="3"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-label">出生資訊（八字對照）</div>
-    <h2>出生年月日・時間・地點</h2>
-    <div class="birth-row">
-      <div class="input-group"><label>出生年</label><input type="text" id="birthYear" placeholder="例如：1985" maxlength="4"></div>
-      <div class="input-group"><label>出生月</label><input type="text" id="birthMonth" placeholder="1-12" maxlength="2"></div>
-      <div class="input-group"><label>出生日</label><input type="text" id="birthDay" placeholder="1-31" maxlength="2"></div>
-    </div>
-    <div class="birth-row">
-      <div class="input-group"><label>出生時（24時制）</label><input type="text" id="birthHour" placeholder="0-23" maxlength="2"></div>
-      <div class="input-group"><label>出生分</label><input type="text" id="birthMin" placeholder="0-59" maxlength="2"></div>
-      <div class="input-group"><label>出生地點（縣市/國家）</label><input type="text" id="birthPlace" placeholder="例如：台北市"></div>
-    </div>
-    <div class="tip-box"><span class="tip-icon">✦</span><span class="tip-text">僅用於占卜與八字對照，不儲存於伺服器。</span></div>
   </div>
 
   <div class="card">
@@ -314,7 +280,6 @@ body::after {
     <div class="col-a glow-anim"><div class="col-label">A · 卦象</div><div class="hex-trio" id="hexTrio"></div></div>
     <div class="col-b">
       <div class="col-label">B · 占卜資訊</div>
-      <div id="birthDisplay" class="birth-block" style="display:none;"></div>
       <div class="copy-block" id="copyBlock"></div>
       <button class="btn-copy" id="copyBtn" onclick="copyText()"><span id="copyIcon">⊕</span><span id="copyLabel">一鍵複製</span></button>
     </div>
@@ -562,7 +527,6 @@ function getChange23(s){ const v=parseNum(s); if(!v) return null; const r=v%4; r
 function calcLine(six){ if(!six||six.length<6) return null; const p1=six.slice(0,2),p2=six.slice(2,4),p3=six.slice(4,6); const c1=getChange1(p1),c2=getChange23(p2),c3=getChange23(p3); if(c1===null||c2===null||c3===null) return null; const sum=c1+c2+c3; if(sum===13) return {yang:true,moving:true,sum:13,type:'laoyang'}; if(sum===17) return {yang:false,moving:false,sum:17,type:'shaoyin'}; if(sum===21) return {yang:true,moving:false,sum:21,type:'shaoyang'}; if(sum===25) return {yang:false,moving:true,sum:25,type:'laoyin'}; return null; }
 function trigramKey(a,b,c){ return (a?'y':'n')+(b?'y':'n')+(c?'y':'n'); }
 function getTrigram(arr,idx){ const k=trigramKey(arr[idx[0]].yang,arr[idx[1]].yang,arr[idx[2]].yang); return {...TRIGRAM_MAP[k], key:k}; }
-function getBirthText(){ const y=document.getElementById('birthYear').value, m=document.getElementById('birthMonth').value, d=document.getElementById('birthDay').value, h=document.getElementById('birthHour').value, min=document.getElementById('birthMin').value, place=document.getElementById('birthPlace').value; if(!y&&!m&&!d&&!h&&!min&&!place) return ''; let text='★ 出生資訊（八字對照）\n'; if(y&&m&&d) text+=`出生日期：${y}年${m}月${d}日\n`; if(h&&min) text+=`出生時間：${h.padStart(2,'0')}:${min.padStart(2,'0')}\n`; if(place) text+=`出生地點：${place}\n`; return text+'\n'; }
 function calculateAndShow(){ const results=[]; for(let i=0;i<6;i++){ const val=document.getElementById(`inp${i}`).value; if(val.length!==6){ alert(`請完整填入${GROUP_LABELS[i]}（6位數字）`); return; } const r=calcLine(val); if(!r){ alert(`${GROUP_LABELS[i]}計算有誤`); return; } results.push(r); } lines=results; renderResult(); goTo(3); }
 
 function renderResult(){
@@ -600,15 +564,13 @@ function renderResult(){
   if(hasMoving&&bianLines){ trio.appendChild(makeItem('變 卦',bianLines,bianLow,bianUp,false)); } else trio.appendChild(makeItem('變 卦',null,null,null,true));
   const nums=Array.from({length:6},(_,i)=>document.getElementById(`inp${i}`).value);
   let txt=''; if(q) txt+=`問題：${q}\n\n`; txt+=`起卦數字：\n`; nums.forEach(n=>txt+=`${n}\n`); const YAO_SHORT=['初','二','三','四','五','上']; const fmt=(up,lo)=>{const hx=getHexagram(up.key,lo.key); return hx?'第'+hx.no+'卦'+hx.name:up.nature+lo.nature;}; txt+=`\n本卦：${fmt(benUp,benLow)}`; txt+=`\n互卦：${(hasMoving&&huLow&&huUp)?fmt(huUp,huLow):'不定義'}`; txt+=`\n變卦：${(hasMoving&&bianLow&&bianUp)?fmt(bianUp,bianLow):'不定義'}`; txt+=`\n動爻：${movingIdx.length>0?movingIdx.map(i=>YAO_SHORT[i]).join('、'):'無'}`;
-  const birthText=getBirthText(); if(birthText) txt='\n'+birthText+txt;
   baseCopyText=txt; updateCopyText();
-  const birthDiv=document.getElementById('birthDisplay'); if(birthText){ birthDiv.textContent=birthText.trim(); birthDiv.style.whiteSpace='pre-line'; birthDiv.style.display='block'; } else birthDiv.style.display='none';
   const btn=document.getElementById('copyBtn'); btn.classList.remove('copied'); document.getElementById('copyIcon').textContent='⊕'; document.getElementById('copyLabel').textContent='一鍵複製';
   const guideText=document.getElementById('movingLineGuide'); if(!hasMoving) guideText.textContent='本卦無動爻，只看本卦卦辭，互卦與變卦不適用。'; else if(movingIdx.length===1) guideText.textContent=`本卦有一個動爻（${['初','二','三','四','五','上'][movingIdx[0]]}爻），以該爻爻辭為解卦關鍵。`; else guideText.textContent=`本卦有多個動爻（${movingIdx.map(i=>['初','二','三','四','五','上'][i]).join('、')}爻），以最能呼應問題的動爻爻辭為主。`;
 }
 function copyText(){ updateCopyText(); const text=document.getElementById('copyBlock').textContent; const doSuccess=()=>{ const btn=document.getElementById('copyBtn'); btn.classList.add('copied'); document.getElementById('copyIcon').textContent='✓'; document.getElementById('copyLabel').textContent='已複製！'; setTimeout(()=>{ btn.classList.remove('copied'); document.getElementById('copyIcon').textContent='⊕'; document.getElementById('copyLabel').textContent='一鍵複製'; },2500); }; const doFallback=()=>{ if(fallbackCopy(text)) doSuccess(); else document.getElementById('copyLabel').textContent='複製失敗，請手動選取文字'; }; if(navigator.clipboard) navigator.clipboard.writeText(text).then(doSuccess).catch(doFallback); else doFallback(); }
 function fallbackCopy(text){ const el=document.createElement('textarea'); el.value=text; el.style.cssText='position:fixed;opacity:0'; document.body.appendChild(el); el.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(el); return ok; }
-function restart(){ lines=[]; baseCopyText=''; document.getElementById('questionField').value=''; document.getElementById('intuitionField').value=''; ['birthYear','birthMonth','birthDay','birthHour','birthMin','birthPlace'].forEach(id=>document.getElementById(id).value=''); buildInputs(); goTo(0); }
+function restart(){ lines=[]; baseCopyText=''; document.getElementById('questionField').value=''; document.getElementById('intuitionField').value=''; buildInputs(); goTo(0); }
 buildInputs();
 document.getElementById('intuitionField').addEventListener('input', updateCopyText);
 </script>
