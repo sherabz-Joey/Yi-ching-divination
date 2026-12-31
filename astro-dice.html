@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
 .map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;font-size:13px}.map b{color:var(--gold);display:inline-block;min-width:1.8em}
 #hist button.h{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:#fffefb;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}#hist .h small{display:block;color:var(--muted);font-size:12px}
-footer{padding:0 18px 40px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+.before{font-size:13px;color:var(--muted);line-height:1.9;margin:0 0 16px;padding:12px 14px;border-left:2px solid var(--gold-soft);background:#fffdf9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -66,6 +66,7 @@ footer{padding:0 18px 40px;text-align:center;color:var(--muted);font-size:12px;l
     <label>報數 <small>（靜下心，寫下浮現的六個數字）</small>
       <input type="text" id="digits" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="------"></label>
     <div class="groups" aria-hidden="true"><div>行星<b id="g0">-</b></div><div>星座<b id="g1">-</b></div><div>宮位<b id="g2">-</b></div></div>
+    <p class="before">占卜之前：占星骰子是象徵工具，供自我探索，不取代醫療、法律、財務或其他專業建議。</p>
     <div class="msg" id="msg" role="alert"></div>
     <button type="submit" class="btn primary" id="cast">確定</button>
     <p class="note" style="text-align:center">心裡想著問題，準備好了再按。按下的那一瞬間就是起占的時刻。</p>
@@ -85,7 +86,6 @@ footer{padding:0 18px 40px;text-align:center;color:var(--muted);font-size:12px;l
   <details class="card"><summary>三顆骰子的 1 到 12 各代表什麼</summary><div class="map" id="map"></div>
     <p class="note">每顆骰子：報數＋日期＋時刻，除以 12 看餘數，餘 0 算 12。日期以年對行星、月對星座、日對宮位。時刻是當天經過的毫秒數，連續除以 12 三次，依序取餘數。</p></details>
 </main>
-<footer>占星骰子是以共時性為前提的象徵工具，供自我探索與對話，不是科學預測，<br>也不取代醫療、法律、財務或其他專業建議。</footer>
 <script>
 {
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0'),p3=n=>String(n).padStart(3,'0');
@@ -122,7 +122,7 @@ function show(rec,again){
   const f=x=>x.toLocaleString('en-US');
   $('how').textContent=`時刻的算法：${p2(rec.at.h)}:${p2(rec.at.n)}:${p2(rec.at.s)}.${p3(rec.at.ms)} 是當天第 ${f(c.ms)} 毫秒。${f(c.ms)} ÷ 12 餘 ${c.t[0]}；商 ${f(c.q)} ÷ 12 餘 ${c.t[1]}；商 ${f(c.q2)} ÷ 12 餘 ${c.t[2]}。`+(rec.num.match(/../g).includes('00')?'報數 00 以 100 計算。':'')+(rec.res>=5?`這個瀏覽器的時間約以 ${rec.res} 毫秒為一格，時刻可能沒有精確到 1 毫秒。`:'');
   $('form').hidden=true;$('result').hidden=false;$('result').scrollIntoView({block:'start'});$('result').focus({preventScroll:true});hist()}
-function text(rec){const c=compute(rec.num,rec.at),nm=names(c),[a,b,h]=c.f;return['【占星骰子】','問題：'+rec.q,`起占時刻：${when(rec.at)}（${rec.at.z}）`,'報數：'+rec.num,'',`結果：${nm.join('｜')}`,`${P[a-1][2]}，以${S[b-1][2]}的方式，出現在${H[h-1][0]}的領域。`,'','計算：',...['行星','星座','宮位'].map((k,i)=>`${k}：${c.n[i]}＋${c.day[i]}＋${c.t[i]}＝${c.sum[i]}，除以 12 餘 ${c.r[i]}${c.r[i]?'':'（算 12）'} → ${nm[i]}`),'','以共時性為前提的象徵工具，供自我探索參考。'].join('\n')}
+function text(rec){const c=compute(rec.num,rec.at),nm=names(c),[a,b,h]=c.f;return['【占星骰子】','問題：'+rec.q,`起占時刻：${when(rec.at)}（${rec.at.z}）`,'報數：'+rec.num,'',`結果：${nm.join('｜')}`,`${P[a-1][2]}，以${S[b-1][2]}的方式，出現在${H[h-1][0]}的領域。`,'','計算：',...['行星','星座','宮位'].map((k,i)=>`${k}：${c.n[i]}＋${c.day[i]}＋${c.t[i]}＝${c.sum[i]}，除以 12 餘 ${c.r[i]}${c.r[i]?'':'（算 12）'} → ${nm[i]}`)].join('\n')}
 function hist(){$('histCard').hidden=!log.length;$('hist').replaceChildren(...log.map(r=>{const b=document.createElement('button'),s=document.createElement('small');b.type='button';b.className='h';b.textContent=r.q;s.textContent=when(r.at)+'　'+names(compute(r.num,r.at)).join('｜');b.append(s);b.onclick=()=>show(r);return b}))}
 $('question').oninput=()=>{$('msg').textContent=''};
 $('digits').oninput=()=>{$('msg').textContent='';const v=half($('digits').value);if($('digits').value!==v)$('digits').value=v;[0,1,2].forEach(i=>$('g'+i).textContent=v.slice(i*2,i*2+2)||'-')};
