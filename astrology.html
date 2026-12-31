@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>本命星盤｜占星</title>
+<meta name="description" content="免費本命星盤：輸入出生日期、時間與城市，在瀏覽器內計算行星、十二宮與相位。資料不上傳、不儲存。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f2e8;
+  --paper:#fffdf8;
+  --ink:#28221a;
+  --muted:#746a5b;
+  --gold:#8b672c;
+  --gold-soft:#c7a25d;
+  --line:#e4d8c3;
+  --red:#a64f3a;
+  --blue:#44717b;
+  --shadow:0 12px 34px rgba(62,45,17,.08);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.75;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(199,162,93,.20), transparent 70%),
+    var(--bg);
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+a{color:var(--gold)}
+.hero{padding:34px 20px 26px;text-align:center}
+.hero-in{max-width:920px;margin:0 auto}
+.nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px;letter-spacing:.08em;margin-bottom:28px}
+.nav a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.nav a:hover{border-color:var(--gold-soft);color:var(--gold)}
+.nav .now{color:var(--gold);border-color:var(--gold-soft)}
+.eyebrow{font-family:"Noto Serif TC",serif;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+h1{font-family:"Noto Serif TC",serif;font-weight:500;font-size:clamp(36px,7vw,58px);letter-spacing:.18em;margin:0 0 10px;line-height:1.2}
+.lead{font-family:"Noto Serif TC",serif;font-size:clamp(15px,2.4vw,18px);letter-spacing:.06em;color:var(--muted);margin:0 auto;max-width:40em}
+.privacy-pill{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,248,.65);font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 60px}
+.panel,.result-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel{padding:clamp(20px,3vw,32px);margin:0 0 26px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
+.field.full{grid-column:1/-1}
+.field small{font-weight:400;color:var(--muted);font-size:12px;line-height:1.6}
+.field .optional{color:var(--muted);font-weight:400;font-size:12px}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fffefb;
+  border:1px solid var(--line);border-radius:8px;padding:11px 12px;outline:none;min-height:48px;
+  font-family:inherit;transition:border-color .2s,box-shadow .2s;
+}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--gold-soft);box-shadow:0 0 0 3px rgba(199,162,93,.2)}
+input:disabled{opacity:.5;background:#eee8dc;cursor:not-allowed}
+.check-line{display:flex;align-items:center;gap:9px;font-weight:400;color:var(--muted);font-size:14px;padding-top:27px}
+.check-line input{width:19px;height:19px;accent-color:var(--gold);flex:none}
+.city-hint{font-size:12px;color:var(--muted);min-height:1.5em}
+.manual{margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.manual summary{cursor:pointer;color:var(--gold);font-size:13px;font-weight:500;letter-spacing:.02em}
+.manual-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;margin-top:12px}
+.manual-grid .field{font-size:12px;font-weight:400;color:var(--muted)}
+.form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+.btn{font:inherit;font-size:15px;font-weight:700;letter-spacing:.06em;border-radius:8px;border:1px solid var(--gold);cursor:pointer;min-height:48px;padding:0 22px;transition:background .2s,color .2s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--gold);color:#fff}
+.btn.primary:hover{background:#72521d}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.ghost:hover{background:rgba(139,103,44,.08)}
+.btn.small{min-height:38px;padding:0 14px;font-size:13px}
+.form-note{font-size:12px;color:var(--muted);margin:14px 0 0}
+.msg{padding:10px 12px;border-radius:8px;font-size:14px;margin-top:14px;background:#fbeee8;color:#8f3c29;border:1px solid #f0d3c7}
+.msg:empty{display:none}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:6px 0 20px}
+.result-head h2{font-family:"Noto Serif TC",serif;font-size:clamp(25px,4vw,36px);font-weight:500;letter-spacing:.08em;margin:0;line-height:1.3}
+.result-meta{color:var(--muted);font-size:13px;margin:6px 0 0;line-height:1.7}
+.overview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start;margin-bottom:20px}
+.chart-card{background:radial-gradient(ellipse at 50% 20%, #302b21 0%, #1d1a15 68%);color:#f6ead2;border:1px solid #3e3525;border-radius:18px;padding:18px 16px 12px;box-shadow:0 12px 30px rgba(40,30,10,.14)}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-kicker{font-size:10px;letter-spacing:.24em;color:var(--gold);margin:0 0 4px;font-weight:700}
+.chart-card .card-kicker{color:#d7b979}
+.chart-card h3{font-family:"Noto Serif TC",serif;font-size:23px;font-weight:500;letter-spacing:.12em;margin:0;color:#fbf2df}
+.house-badge{font-size:11px;border:1px solid #6e5835;border-radius:999px;padding:4px 10px;color:#e4c98d;background:rgba(255,255,255,.03);white-space:nowrap;margin-top:4px}
+.wheel-wrap{max-width:610px;margin:4px auto 0}
+#wheel{display:block;width:100%;height:auto;overflow:visible}
+.chart-caption{font-size:11.5px;line-height:1.7;color:#cdbfa5;margin:6px 4px 0;text-align:center}
+.w-ring{fill:none;stroke:rgba(240,220,180,.35);stroke-width:1.4}
+.w-signline{stroke:rgba(240,220,180,.28);stroke-width:1}
+.w-tick{stroke:rgba(240,220,180,.35);stroke-width:.8}
+.w-glyph{font-size:20px;fill:#f0d9a6;font-family:"Apple Symbols","Noto Sans Symbols 2","Segoe UI Symbol",serif}
+.w-glyph.fire{fill:#f1af88}.w-glyph.earth{fill:#d8c792}.w-glyph.air{fill:#a8d2da}.w-glyph.water{fill:#b5c5e8}
+.w-sign-name{font-size:11px;fill:#d8c7a4;letter-spacing:.08em}
+.w-cusp{stroke:rgba(240,220,180,.2);stroke-width:1}
+.w-cusp.angle{stroke:rgba(240,220,180,.5);stroke-width:1.5}
+.w-house-num{font-size:11px;fill:rgba(240,220,180,.65)}
+.w-pointer{stroke:rgba(240,220,180,.3);stroke-width:.9}
+.w-aspect{stroke-width:1.25;opacity:.58}
+.w-aspect.conj{stroke:#d8b26a}
+.w-aspect.soft{stroke:#83b4bc}
+.w-aspect.hard{stroke:#d37c62}
+.w-planet{fill:#fff8e8;stroke:#1d1a15;stroke-width:1.5}
+.w-planet-glyph{font-size:16px;fill:#1d1a15;font-family:"Apple Symbols","Noto Sans Symbols 2","Segoe UI Symbol",serif}
+.w-retro-dot{fill:#c45b46}
+.w-angle-label{font-size:10px;fill:#e4c98d;letter-spacing:.08em;font-weight:700}
+.side-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.big-three{display:grid;gap:10px;margin:6px 0 4px}
+.big-item{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fffdf9}
+.big-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.big-label{font-weight:700;letter-spacing:.06em;color:var(--gold)}
+.big-sign{display:flex;align-items:baseline;gap:8px;font-family:"Noto Serif TC",serif;font-size:21px;letter-spacing:.05em;margin-top:2px}
+.big-glyph{font-size:22px;color:var(--gold)}
+.big-degree{font-size:13px;color:var(--muted)}
+.big-note{font-size:12px;color:var(--muted);margin-top:2px}
+.chart-notes{font-size:12px;line-height:1.8;color:var(--muted);margin:12px 0 0}
+.chart-notes:empty{display:none}
+.result-card{padding:clamp(20px,3vw,30px);margin-bottom:20px}
+.result-card h3{font-family:"Noto Serif TC",serif;font-size:23px;font-weight:500;letter-spacing:.1em;margin:0 0 14px}
+.interp-grid{display:grid;gap:14px}
+.interp-item{border-left:2px solid var(--gold-soft);padding:0 0 0 15px}
+.interp-item h4{font-family:"Noto Serif TC",serif;font-size:17px;font-weight:600;letter-spacing:.04em;margin:0 0 4px}
+.interp-item h4 small{font-family:"Noto Sans TC",sans-serif;font-size:11px;font-weight:400;color:var(--muted);margin-left:8px}
+.interp-item p{margin:0;color:#4d463c;font-size:14px;line-height:1.9}
+.interp-item.unknown{border-color:var(--line);color:var(--muted)}
+.balance{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.balance h4{font-size:13px;letter-spacing:.08em;color:var(--gold);margin:0 0 8px}
+.balance-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.balance-label{font-size:12px;color:var(--muted);width:2.6em;flex:none;padding-top:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);background:#fffefb}
+.chip b{color:var(--ink)}
+.table-wrap{overflow-x:auto;margin:0 -2px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;letter-spacing:.08em;color:var(--gold);font-weight:700}
+td:first-child{font-weight:600}
+td .retro{font-size:10px;color:var(--red);border:1px solid #e7c3b8;border-radius:999px;padding:1px 6px;margin-left:5px;white-space:nowrap}
+.muted{color:var(--muted);font-size:13px}
+.aspect-list{display:grid;gap:7px}
+.aspect-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffefb;font-size:13px}
+.aspect-row .sym{font-size:17px;font-family:"Apple Symbols","Noto Sans Symbols 2",serif;text-align:center}
+.aspect-row .orb{font-variant-numeric:tabular-nums;color:var(--muted)}
+.aspect-row .who em{font-style:normal;color:var(--gold);font-weight:700}
+.aspect-row.soft{border-left:3px solid #7ba8b0}
+.aspect-row.hard{border-left:3px solid #c26d54}
+.aspect-row.conj{border-left:3px solid #b18b4e}
+.aspect-note{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.7}
+.copy-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.copy-hint{font-size:12px;color:var(--muted)}
+.disclaimer{margin:6px 0 0;font-size:12px;line-height:1.9;color:var(--muted);text-align:center}
+footer{padding:0 18px 40px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+@media(max-width:760px){
+  .overview{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .manual-grid{grid-template-columns:1fr}
+  .check-line{padding-top:0}
+  .form-foot .btn{flex:1 1 160px}
+  .chart-card{padding:14px 10px 10px}
+  .result-head{align-items:flex-start}
+  .result-head .btn{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <nav class="nav" aria-label="工具導覽">
+      <a href="./">易經占卜</a>
+      <a href="human-design.html">人類圖</a>
+      <span class="now" aria-current="page">本命星盤</span>
+    </nav>
+    <p class="eyebrow">Astrology · Natal Chart</p>
+    <h1>本命星盤</h1>
+    <p class="lead">把出生那一刻的天空攤開來。看你的太陽、月亮、上升，以及行星落在哪裡。</p>
+    <div class="privacy-pill">✦ 所有計算都在你的瀏覽器完成，資料不會上傳或儲存</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="formCard" class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle" class="sr-only">輸入出生資料</h2>
+    <form id="chartForm" novalidate>
+      <div class="form-grid">
+        <label class="field">姓名或暱稱 <span class="optional">（選填）</span>
+          <input type="text" id="who" maxlength="40" autocomplete="off" placeholder="例如：Zoe">
+        </label>
+        <label class="field">出生年月日
+          <input type="date" id="birthDate" min="1900-01-01" required>
+        </label>
+        <label class="field">出生時間 <span class="optional">（到分鐘）</span>
+          <input type="time" id="birthTime" step="60" required>
+        </label>
+        <label class="check-line"><input type="checkbox" id="unknownTime"> 不確定出生時間</label>
+        <label class="field full">出生城市
+          <input type="text" id="city" list="cityList" value="台北市" autocomplete="off" placeholder="輸入城市，例如：台北市">
+          <span id="cityHint" class="city-hint"></span>
+        </label>
+      </div>
+      <datalist id="cityList"></datalist>
+
+      <details id="manualBox" class="manual">
+        <summary>城市不在名單？手動輸入經緯度與時區</summary>
+        <div class="manual-grid">
+          <label class="field">緯度（北緯為正）
+            <input type="number" id="manualLat" step="0.0001" min="-90" max="90" inputmode="decimal" placeholder="例如：25.033">
+          </label>
+          <label class="field">經度（東經為正）
+            <input type="number" id="manualLon" step="0.0001" min="-180" max="180" inputmode="decimal" placeholder="例如：121.5654">
+          </label>
+          <label class="field">時區
+            <select id="manualTz"></select>
+          </label>
+        </div>
+        <p class="city-hint">若同時填寫緯度與經度，會優先使用手動座標與這裡選的時區。</p>
+      </details>
+
+      <label class="field full" style="margin-top:16px">想問的問題 <span class="optional">（選填；只留在這台裝置，會寫進複製文字，不影響星盤計算）</span>
+        <textarea id="question" maxlength="500" autocomplete="off" placeholder="例如：我現在的工作方向，最值得留意的是什麼？"></textarea>
+      </label>
+
+      <div class="msg" id="formMsg" role="alert"></div>
+      <div class="form-foot">
+        <button type="submit" class="btn primary">顯示我的本命盤</button>
+        <button type="button" class="btn ghost" id="sampleBtn">填入範例</button>
+      </div>
+      <p class="form-note">本命盤採回歸黃道、Placidus 宮位；高緯度無法使用 Placidus 時改用整宮制。出生資料只在此頁的瀏覽器記憶體中計算，關掉頁面即消失。</p>
+    </form>
+  </section>
+
+  <section id="result" class="results" tabindex="-1" hidden aria-labelledby="resultTitle">
+    <div class="result-head">
+      <div>
+        <p class="eyebrow">Your Natal Chart</p>
+        <h2 id="resultTitle">你的本命盤</h2>
+        <p id="resultMeta" class="result-meta"></p>
+      </div>
+      <button type="button" class="btn ghost small" id="editBtn">修改資料</button>
+    </div>
+
+    <div class="overview">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="card-kicker">NATAL WHEEL</div>
+            <h3>本命盤</h3>
+          </div>
+          <span class="house-badge" id="houseBadge"></span>
+        </div>
+        <div class="wheel-wrap"><svg id="wheel" role="img" aria-label="本命盤圓盤"></svg></div>
+        <p class="chart-caption" id="chartCaption"></p>
+      </div>
+      <div class="side-card">
+        <div class="card-kicker">BIG THREE</div>
+        <div class="big-three" id="bigThree"></div>
+        <p class="chart-notes" id="chartNotes"></p>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <h3>太陽、月亮、上升</h3>
+      <div class="interp-grid" id="interp"></div>
+      <div class="balance" id="balance"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>行星位置</h3>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">十顆行星的星座、度數與宮位</caption>
+          <thead><tr><th scope="col">行星</th><th scope="col">星座</th><th scope="col">度數</th><th scope="col">宮位</th></tr></thead>
+          <tbody id="planetsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <h3>主要相位</h3>
+      <div class="aspect-list" id="aspects"></div>
+      <p class="aspect-note">容許度：合相／對分 8°、四分／三分 7°、六合 5°。相位只顯示十顆行星之間的角度。</p>
+    </div>
+
+    <div class="result-card">
+      <h3>帶走結果</h3>
+      <div class="copy-row">
+        <button type="button" class="btn primary small" id="copyBtn">複製完整結果</button>
+        <span class="copy-hint">只會寫入你的剪貼簿，不會上傳。</span>
+      </div>
+      <p class="disclaimer">占星是象徵系統，不是科學預測。這份結果僅供自我探索與對話參考，不取代醫療、法律、財務或其他專業建議。</p>
+    </div>
+  </section>
+</main>
+
+<footer>計算：Astronomy Engine ｜ 回歸黃道 · Placidus（高緯度改整宮制） ｜ 資料不離瀏覽器</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEG = Math.PI/180, RAD = 180/Math.PI;
+const norm = x => ((x%360)+360)%360;
+const signedDiff = (a,b) => { let d = norm(a-b); if (d > 180) d -= 360; return d; };
+const A = window.Astronomy;
+
+const SIGNS = [
+  {name:'牡羊座', short:'牡羊', glyph:'♈\uFE0E', element:'火', modality:'開創'},
+  {name:'金牛座', short:'金牛', glyph:'♉\uFE0E', element:'土', modality:'固定'},
+  {name:'雙子座', short:'雙子', glyph:'♊\uFE0E', element:'風', modality:'變動'},
+  {name:'巨蟹座', short:'巨蟹', glyph:'♋\uFE0E', element:'水', modality:'開創'},
+  {name:'獅子座', short:'獅子', glyph:'♌\uFE0E', element:'火', modality:'固定'},
+  {name:'處女座', short:'處女', glyph:'♍\uFE0E', element:'土', modality:'變動'},
+  {name:'天秤座', short:'天秤', glyph:'♎\uFE0E', element:'風', modality:'開創'},
+  {name:'天蠍座', short:'天蠍', glyph:'♏\uFE0E', element:'水', modality:'固定'},
+  {name:'射手座', short:'射手', glyph:'♐\uFE0E', element:'火', modality:'變動'},
+  {name:'摩羯座', short:'摩羯', glyph:'♑\uFE0E', element:'土', modality:'開創'},
+  {name:'水瓶座', short:'水瓶', glyph:'♒\uFE0E', element:'風', modality:'固定'},
+  {name:'雙魚座', short:'雙魚', glyph:'♓\uFE0E', element:'水', modality:'變動'}
+];
+const PLANETS = [
+  {key:'Sun', zh:'太陽', glyph:'☉'},
+  {key:'Moon', zh:'月亮', glyph:'☽'},
+  {key:'Mercury', zh:'水星', glyph:'☿'},
+  {key:'Venus', zh:'金星', glyph:'♀'},
+  {key:'Mars', zh:'火星', glyph:'♂'},
+  {key:'Jupiter', zh:'木星', glyph:'♃'},
+  {key:'Saturn', zh:'土星', glyph:'♄'},
+  {key:'Uranus', zh:'天王星', glyph:'♅'},
+  {key:'Neptune', zh:'海王星', glyph:'♆'},
+  {key:'Pluto', zh:'冥王星', glyph:'♇'}
+];
+const ASPECTS = [
+  {name:'合相', angle:0, orb:8, symbol:'☌', tone:'conj'},
+  {name:'六合', angle:60, orb:5, symbol:'⚹', tone:'soft'},
+  {name:'四分', angle:90, orb:7, symbol:'□', tone:'hard'},
+  {name:'三分', angle:120, orb:7, symbol:'△', tone:'soft'},
+  {name:'對分', angle:180, orb:8, symbol:'☍', tone:'hard'}
+];
+
+const SUN_TEXTS = [
+  '核心是直接的啟動力。你透過行動、挑戰與開創感受自己活著，越快看到結果越有勁。學會把衝勁用在自己真正在乎的事上，也允許自己停下來。',
+  '核心是穩定與感官。你需要看得見、摸得到的成果，對身體、資源與節奏很敏感；慢慢累積會讓你踏實。別把安全感只放在不變上，適時接受新的可能。',
+  '核心是好奇與連結。你靠對話、閱讀、交換資訊理解世界，腦子轉得快，也容易同時被很多方向吸引。給自己一個能深入的主題，樂趣會變成能力。',
+  '核心是情感與歸屬。你重視記憶、家與被需要的感覺；照顧別人之前先安頓自己的情緒。你越有安全感，越能溫柔而有界線。',
+  '核心是創造與表達。你希望活得有光，也願意溫暖別人；被看見能給你力量，但真正的自信來自我喜歡自己正在做的事。',
+  '核心是精進與服務。你透過整理、修正、把細節做好來貢獻；標準高是才能，記得別把自我價值綁在完美上。',
+  '核心是關係與平衡。你擅長從別人的角度思考、營造舒服的氣氛；做決定時，記得先聽自己的喜好，不必替所有人負責。',
+  '核心是深度與轉化。你看得穿表面，對信任、界線與真實很敏感；經歷低谷後往往更有力量。放下控制，反而更能掌握自己。',
+  '核心是探索與意義。你靠遠方、學習與新的視野長大；直率樂觀，也需要把洞見帶回日常去實踐。',
+  '核心是責任與長期建設。你願意慢慢走，重視成果與可信度；給自己一點寬容，不必一個人扛起所有事。',
+  '核心是獨立與群體。你有自己的看法，關心更大的系統；保持理性與自由，同時記得情感也是連結的一部分。',
+  '核心是共感與想像。你能感受到別人沒說出口的心情，想像力豐富；界線與創作出口，能讓你的柔軟成為力量。'
+];
+const MOON_TEXTS = [
+  '情緒來得快、走得也快，悶著不如直接說；動一動、做點決定，會幫你回到自己。',
+  '需要熟悉的味道、空間與身體的安穩；不急著解釋，先讓自己在安心的地方坐下。',
+  '需要說話、寫字或聊天來消化感受；把情緒說成故事，常常就想通了。',
+  '感受深而念舊，對環境氣氛很敏銳；需要被接住，也練習自己給自己安全。',
+  '需要被重視、被肯定，情感表達很真；感覺被忽略時，說出需要比硬撐有用。',
+  '透過把事情整理好來安撫自己，常照顧細節到累了；對自己少一點批判。',
+  '需要和諧、陪伴與被理解；太在意別人時，先回到自己的感受。',
+  '情感濃度高，需要深度與忠誠；信任是主題，允許自己慢慢敞開。',
+  '需要空間、自由與希望；被框住時想逃，先分辨是呼吸不夠還是真的要走。',
+  '習慣把情緒收好、默默承擔；其實你需要的是可預期的安全與被照顧。',
+  '用理性理解感受，需要空間與獨立；別讓抽離成為唯一的保護。',
+  '感受力強，容易接住環境的情緒；需要安靜、想像與界線，讓心回到自己。'
+];
+const ASC_TEXTS = [
+  '外顯直接、俐落、有行動感；面對新局常常先做再調整。',
+  '外顯穩重、溫和、可靠；喜歡按自己的節奏來，慢熱但耐久。',
+  '外顯聰明、好聊、靈活；對世界充滿好奇，什麼都想試一點。',
+  '外顯溫柔、顧家、有點慢熟；先觀察再靠近，重視安全感。',
+  '外顯大方、有存在感、喜歡照顧場面；你的光來自真心展現自己。',
+  '外顯細心、乾淨、可靠；容易先看到不足，記得也說出肯定。',
+  '外顯優雅、好相處、懂得拿捏；猶豫時，先回到自己的偏好。',
+  '外顯神秘、專注、有距離感；看人很準，信任需要時間。',
+  '外顯爽朗、自由、樂觀；喜歡遠方與新鮮，承諾前先確認自己真想留。',
+  '外顯沉穩、認真、值得信賴；不輕易示弱，記得放鬆與表達需要。',
+  '外顯獨立、有想法、友善但有距離；做自己最自在。',
+  '外顯柔軟、浪漫、好共情；界線要清楚，才不會把別人的情緒都變成自己的。'
+];
+
+/* 城市中心點近似座標；只用於宮位計算，若需更精確可展開手動座標。 */
+const CITIES = {
+  '台北市':{lat:25.0330,lon:121.5654,tz:'Asia/Taipei'},
+  '新北市':{lat:25.0120,lon:121.4657,tz:'Asia/Taipei'},
+  '桃園市':{lat:24.9936,lon:121.3010,tz:'Asia/Taipei'},
+  '台中市':{lat:24.1477,lon:120.6736,tz:'Asia/Taipei'},
+  '台南市':{lat:22.9999,lon:120.2270,tz:'Asia/Taipei'},
+  '高雄市':{lat:22.6273,lon:120.3014,tz:'Asia/Taipei'},
+  '基隆市':{lat:25.1276,lon:121.7392,tz:'Asia/Taipei'},
+  '新竹市':{lat:24.8138,lon:120.9675,tz:'Asia/Taipei'},
+  '新竹縣':{lat:24.8380,lon:121.0170,tz:'Asia/Taipei'},
+  '苗栗市':{lat:24.5600,lon:120.8200,tz:'Asia/Taipei'},
+  '彰化市':{lat:24.0750,lon:120.5400,tz:'Asia/Taipei'},
+  '南投市':{lat:23.9100,lon:120.6850,tz:'Asia/Taipei'},
+  '雲林縣':{lat:23.7100,lon:120.5400,tz:'Asia/Taipei'},
+  '嘉義市':{lat:23.4801,lon:120.4491,tz:'Asia/Taipei'},
+  '嘉義縣':{lat:23.4600,lon:120.3300,tz:'Asia/Taipei'},
+  '屏東市':{lat:22.6700,lon:120.4900,tz:'Asia/Taipei'},
+  '宜蘭市':{lat:24.7570,lon:121.7530,tz:'Asia/Taipei'},
+  '花蓮市':{lat:23.9911,lon:121.6112,tz:'Asia/Taipei'},
+  '台東市':{lat:22.7560,lon:121.1444,tz:'Asia/Taipei'},
+  '澎湖縣':{lat:23.5667,lon:119.5833,tz:'Asia/Taipei'},
+  '金門縣':{lat:24.4330,lon:118.3171,tz:'Asia/Taipei'},
+  '連江縣':{lat:26.1550,lon:119.9500,tz:'Asia/Taipei'},
+  '東京':{lat:35.6762,lon:139.6503,tz:'Asia/Tokyo'},
+  '大阪':{lat:34.6937,lon:135.5023,tz:'Asia/Tokyo'},
+  '首爾':{lat:37.5665,lon:126.9780,tz:'Asia/Seoul'},
+  '北京':{lat:39.9042,lon:116.4074,tz:'Asia/Shanghai'},
+  '上海':{lat:31.2304,lon:121.4737,tz:'Asia/Shanghai'},
+  '香港':{lat:22.3193,lon:114.1694,tz:'Asia/Hong_Kong'},
+  '澳門':{lat:22.1987,lon:113.5439,tz:'Asia/Macau'},
+  '新加坡':{lat:1.3521,lon:103.8198,tz:'Asia/Singapore'},
+  '吉隆坡':{lat:3.1390,lon:101.6869,tz:'Asia/Kuala_Lumpur'},
+  '曼谷':{lat:13.7563,lon:100.5018,tz:'Asia/Bangkok'},
+  '胡志明市':{lat:10.8231,lon:106.6297,tz:'Asia/Ho_Chi_Minh'},
+  '馬尼拉':{lat:14.5995,lon:120.9842,tz:'Asia/Manila'},
+  '雅加達':{lat:-6.2088,lon:106.8456,tz:'Asia/Jakarta'},
+  '雪梨':{lat:-33.8688,lon:151.2093,tz:'Australia/Sydney'},
+  '墨爾本':{lat:-37.8136,lon:144.9631,tz:'Australia/Melbourne'},
+  '奧克蘭':{lat:-36.8509,lon:174.7645,tz:'Pacific/Auckland'},
+  '倫敦':{lat:51.5074,lon:-0.1278,tz:'Europe/London'},
+  '巴黎':{lat:48.8566,lon:2.3522,tz:'Europe/Paris'},
+  '柏林':{lat:52.5200,lon:13.4050,tz:'Europe/Berlin'},
+  '羅馬':{lat:41.9028,lon:12.4964,tz:'Europe/Rome'},
+  '馬德里':{lat:40.4168,lon:-3.7038,tz:'Europe/Madrid'},
+  '阿姆斯特丹':{lat:52.3676,lon:4.9041,tz:'Europe/Amsterdam'},
+  '蘇黎世':{lat:47.3769,lon:8.5417,tz:'Europe/Zurich'},
+  '紐約':{lat:40.7128,lon:-74.0060,tz:'America/New_York'},
+  '洛杉磯':{lat:34.0522,lon:-118.2437,tz:'America/Los_Angeles'},
+  '舊金山':{lat:37.7749,lon:-122.4194,tz:'America/Los_Angeles'},
+  '西雅圖':{lat:47.6062,lon:-122.3321,tz:'America/Los_Angeles'},
+  '芝加哥':{lat:41.8781,lon:-87.6298,tz:'America/Chicago'},
+  '多倫多':{lat:43.6532,lon:-79.3832,tz:'America/Toronto'},
+  '溫哥華':{lat:49.2827,lon:-123.1207,tz:'America/Vancouver'},
+  '波士頓':{lat:42.3601,lon:-71.0589,tz:'America/New_York'},
+  '華盛頓':{lat:38.9072,lon:-77.0369,tz:'America/New_York'},
+  '檀香山':{lat:21.3069,lon:-157.8583,tz:'Pacific/Honolulu'},
+  '杜拜':{lat:25.2048,lon:55.2708,tz:'Asia/Dubai'},
+  '孟買':{lat:19.0760,lon:72.8777,tz:'Asia/Kolkata'},
+  '新德里':{lat:28.6139,lon:77.2090,tz:'Asia/Kolkata'}
+};
+const CITY_ALIASES = {
+  '台北':'台北市','臺北':'台北市','臺中':'台中市','台中':'台中市',
+  '台南':'台南市','臺南':'台南市','高雄':'高雄市','桃園':'桃園市','新北':'新北市',
+  '基隆':'基隆市','新竹':'新竹市','嘉義':'嘉義市','宜蘭':'宜蘭市','花蓮':'花蓮市',
+  '台東':'台東市','臺東':'台東市','澎湖':'澎湖縣','金門':'金門縣','馬祖':'連江縣',
+  '雪梨':'雪梨','悉尼':'雪梨','舊金山':'舊金山','三藩市':'舊金山','新德里':'新德里',
+  '德里':'新德里','胡志明':'胡志明市','東京':'東京','大阪':'大阪','首爾':'首爾'
+};
+
+function signIndex(lon){ return Math.floor(norm(lon)/30) % 12; }
+function signOf(lon){ return SIGNS[signIndex(lon)]; }
+function fmtDeg(lon){
+  const x = norm(lon) % 30;
+  let total = Math.round(x*60);
+  if (total >= 1800) total = 1799;
+  return Math.floor(total/60) + '°' + String(total%60).padStart(2,'0') + '′';
+}
+function fmtDMS(lon){ return fmtDeg(lon); }
+
+/* -------- 時間與位置 -------- */
+function tzOffset(ms, tz){
+  const o = {};
+  new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'})
+    .formatToParts(ms).forEach(p => { if (p.type !== 'literal') o[p.type] = +p.value; });
+  return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second) - ms;
+}
+function localToUTC(y,m,d,h,min,tz){
+  const wall = Date.UTC(y,m-1,d,h,min);
+  let u = wall - tzOffset(wall,tz);
+  u = wall - tzOffset(u,tz);
+  return u;
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function lookupCity(raw){
+  const name = String(raw||'').trim();
+  if (CITIES[name]) return {name, ...CITIES[name]};
+  const alias = CITY_ALIASES[name];
+  if (alias && CITIES[alias]) return {name:alias, ...CITIES[alias]};
+  return null;
+}
+
+/* -------- 天文計算 -------- */
+function eclipticLon(body, time){
+  const v = A.GeoVector(body, time, true);
+  const e = A.RotateVector(A.Rotation_EQJ_ECT(time), v);
+  return norm(Math.atan2(e.y,e.x) * RAD);
+}
+function isRetrograde(body, ms){
+  const t1 = A.MakeTime(new Date(ms - 43200000));
+  const t2 = A.MakeTime(new Date(ms + 43200000));
+  return signedDiff(eclipticLon(body,t2), eclipticLon(body,t1)) < 0;
+}
+function wholeSignCusps(asc){
+  const start = Math.floor(asc/30)*30;
+  const c = new Array(13).fill(0);
+  for (let i=1;i<=12;i++) c[i] = norm(start + (i-1)*30);
+  return c;
+}
+function calcHouses(utcMs, lat, lon){
+  const time = A.MakeTime(new Date(utcMs));
+  const eps = A.e_tilt(time).tobl;
+  const armc = norm(A.SiderealTime(time)*15 + lon);
+  const mc = norm(Math.atan2(Math.sin(armc*DEG), Math.cos(armc*DEG)*Math.cos(eps*DEG))*RAD);
+  const asc = norm(Math.atan2(Math.cos(armc*DEG), -(Math.sin(armc*DEG)*Math.cos(eps*DEG) + Math.tan(lat*DEG)*Math.sin(eps*DEG)))*RAD);
+  if (Math.abs(lat) + eps > 90) return {system:'整宮制（高緯備援）', short:'整宮制', cusps:wholeSignCusps(asc), asc, mc, polar:true};
+  function iter(offset){
+    let ra = norm(armc + offset);
+    let ok = false;
+    for (let k=0;k<20;k++){
+      const tanDec = Math.sin(ra*DEG)*Math.tan(eps*DEG);
+      const prod = Math.tan(lat*DEG)*tanDec;
+      if (Math.abs(prod) > 1) return null;
+      const ad = Math.asin(prod)*RAD;
+      let h, nr;
+      if (offset === 30){ h = (90+ad)/3; nr = norm(armc + h); }
+      else if (offset === 60){ h = 2*(90+ad)/3; nr = norm(armc + h); }
+      else if (offset === 120){ h = 2*(90-ad)/3; nr = norm(armc + 180 - h); }
+      else { h = (90-ad)/3; nr = norm(armc + 180 - h); }
+      let diff = Math.abs(nr-ra); if (diff > 180) diff = 360-diff;
+      ra = nr;
+      if (diff < 1e-10){ ok = true; break; }
+    }
+    if (!ok) return null;
+    return norm(Math.atan2(Math.sin(ra*DEG), Math.cos(ra*DEG)*Math.cos(eps*DEG))*RAD);
+  }
+  const c = new Array(13).fill(0);
+  c[1]=asc; c[10]=mc; c[7]=norm(asc+180); c[4]=norm(mc+180);
+  const c11=iter(30), c12=iter(60), c2=iter(120), c3=iter(150);
+  if (c11==null || c12==null || c2==null || c3==null) return {system:'整宮制（高緯備援）', short:'整宮制', cusps:wholeSignCusps(asc), asc, mc, polar:true};
+  c[11]=c11; c[12]=c12; c[2]=c2; c[3]=c3;
+  c[5]=norm(c11+180); c[6]=norm(c12+180); c[8]=norm(c2+180); c[9]=norm(c3+180);
+  return {system:'Placidus 宮位', short:'Placidus', cusps:c, asc, mc, polar:false};
+}
+function houseOf(lon, cusps){
+  for (let i=1;i<=12;i++){
+    const a = cusps[i], b = cusps[i === 12 ? 1 : i+1];
+    const span = norm(b-a);
+    const pos = norm(lon-a);
+    if (pos < span - 1e-9) return i;
+  }
+  return null;
+}
+function moonSignsForDay(y,m,d,tz){
+  const seen = [];
+  const add = hh => {
+    const u = localToUTC(y,m,d,hh[0],hh[1],tz);
+    const t = A.MakeTime(new Date(u));
+    const s = signIndex(eclipticLon('Moon',t));
+    if (!seen.includes(s)) seen.push(s);
+  };
+  for (let h=0; h<24; h++){ add([h,0]); add([h,30]); }
+  add([23,59]);
+  return seen;
+}
+
+/* -------- 解讀 -------- */
+function computeChart(data){
+  const time = A.MakeTime(new Date(data.utcMs));
+  const planets = PLANETS.map(p => {
+    const lon = eclipticLon(p.key, time);
+    const si = signIndex(lon);
+    return {key:p.key, zh:p.zh, glyph:p.glyph, lon, sign:si, signName:SIGNS[si].name,
+      deg:fmtDeg(lon), retro: p.key === 'Sun' || p.key === 'Moon' ? false : isRetrograde(p.key, data.utcMs),
+      house:null};
+  });
+  const houses = data.unknown ? null : calcHouses(data.utcMs, data.lat, data.lon);
+  if (houses) planets.forEach(p => { p.house = houseOf(p.lon, houses.cusps); });
+  const aspects = [];
+  for (let i=0;i<planets.length;i++) for (let j=i+1;j<planets.length;j++){
+    const sep = Math.abs(signedDiff(planets[i].lon, planets[j].lon));
+    for (const a of ASPECTS){
+      const orb = Math.abs(sep - a.angle);
+      if (orb <= a.orb){ aspects.push({i,j,name:a.name,symbol:a.symbol,tone:a.tone,orb}); break; }
+    }
+  }
+  aspects.sort((a,b)=>a.orb-b.orb);
+  const elementCount = {'火':0,'土':0,'風':0,'水':0};
+  const modeCount = {'開創':0,'固定':0,'變動':0};
+  planets.forEach(p => { const s=SIGNS[p.sign]; elementCount[s.element]++; modeCount[s.modality]++; });
+  const moonPossible = data.unknown ? moonSignsForDay(data.y,data.m,data.d,data.tz) : [planets[1].sign];
+  return {planets, houses, aspects, elementCount, modeCount, moonPossible};
+}
+
+function bigCard(label, glyph, signName, degree, note){
+  return `<div class="big-item"><div class="big-top"><span class="big-label">${label}</span><span class="big-degree">${degree||''}</span></div>` +
+    `<div class="big-sign"><span class="big-glyph">${glyph||''}</span>${signName}</div>` +
+    (note ? `<div class="big-note">${note}</div>` : '') + '</div>';
+}
+function interpItem(label, glyph, si, text, note){
+  return `<article class="interp-item"><h4><span class="ip-glyph">${glyph}</span>${label}在 ${SIGNS[si].name}${note ? `<small>${note}</small>` : ''}</h4><p>${text}</p></article>`;
+}
+function chips(counts, order, nameOf){
+  return order.map(k => `<span class="chip"><b>${nameOf(k)}</b> ${counts[k]}</span>`).join('');
+}
+
+function drawWheel(chart){
+  const svg = $('wheel');
+  const W=640, C=320, RO=300, RS=252;
+  const orient = chart.houses ? chart.houses.asc : 0;
+  const pt = (lon,r) => { const a = (180 + (lon - orient))*DEG; return [C + r*Math.cos(a), C - r*Math.sin(a)]; };
+  const n1 = x => x.toFixed(1);
+  const parts = [];
+  parts.push(`<circle cx="${C}" cy="${C}" r="${RO}" class="w-ring"/><circle cx="${C}" cy="${C}" r="${RS}" class="w-ring"/>`);
+  for (let d=0; d<360; d+=5){
+    if (d % 30 === 0) continue;
+    const a=pt(d,RO-5), b=pt(d,RO);
+    parts.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" class="w-tick"/>`);
+  }
+  for (let d=0; d<360; d+=30){
+    const a=pt(d,RS), b=pt(d,RO);
+    parts.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" class="w-signline"/>`);
+  }
+  for (let i=0; i<12; i++){
+    const mid = i*30+15, g=pt(mid,281), n=pt(mid,264);
+    parts.push(`<text x="${n1(g[0])}" y="${n1(g[1])}" text-anchor="middle" dominant-baseline="central" class="w-glyph ${SIGNS[i].element === '火' ? 'fire' : SIGNS[i].element === '土' ? 'earth' : SIGNS[i].element === '風' ? 'air' : 'water'}">${SIGNS[i].glyph}</text>`);
+    parts.push(`<text x="${n1(n[0])}" y="${n1(n[1])}" text-anchor="middle" dominant-baseline="central" class="w-sign-name">${SIGNS[i].short}</text>`);
+  }
+  if (chart.houses){
+    for (let i=1; i<=12; i++){
+      const cusp = chart.houses.cusps[i];
+      const a=pt(cusp,105), b=pt(cusp,RS);
+      parts.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" class="w-cusp ${i%3===1 ? 'angle' : ''}"/>`);
+    }
+    for (let i=1; i<=12; i++){
+      const a = chart.houses.cusps[i], b = chart.houses.cusps[i === 12 ? 1 : i+1];
+      const mid = a + norm(b-a)/2, p = pt(mid,240);
+      parts.push(`<text x="${n1(p[0])}" y="${n1(p[1])}" text-anchor="middle" dominant-baseline="central" class="w-house-num">${i}</text>`);
+    }
+    const ac=pt(chart.houses.asc,238), mc=pt(chart.houses.mc,238);
+    parts.push(`<text x="${n1(ac[0])}" y="${n1(ac[1])}" text-anchor="middle" dominant-baseline="central" class="w-angle-label">AC</text>`);
+    parts.push(`<text x="${n1(mc[0])}" y="${n1(mc[1])}" text-anchor="middle" dominant-baseline="central" class="w-angle-label">MC</text>`);
+  }
+  const sorted = chart.planets.map((p,i)=>({i,lon:p.lon})).sort((a,b)=>norm(a.lon-orient)-norm(b.lon-orient));
+  const markers = new Array(chart.planets.length);
+  const placed = [];
+  const lanes = [196,171,146,121,100];
+  sorted.forEach(item => {
+    let choice = null;
+    for (const r of lanes){
+      const [x,y] = pt(item.lon,r);
+      if (placed.every(q => Math.hypot(q.x-x, q.y-y) >= 30)){ choice={x,y}; break; }
+    }
+    if (!choice){ const [x,y]=pt(item.lon,lanes[lanes.length-1]); choice={x,y}; }
+    markers[item.i] = choice; placed.push(choice);
+  });
+  chart.aspects.forEach(a => {
+    const p = markers[a.i], q = markers[a.j];
+    if (!p || !q) return;
+    parts.push(`<line x1="${n1(p.x)}" y1="${n1(p.y)}" x2="${n1(q.x)}" y2="${n1(q.y)}" class="w-aspect ${a.tone}"/>`);
+  });
+  chart.planets.forEach((p,i)=>{
+    const a=pt(p.lon,RS-4), m=markers[i];
+    parts.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(m.x)}" y2="${n1(m.y)}" class="w-pointer"/>`);
+    parts.push(`<g><title>${p.zh} ${p.signName} ${p.deg}</title><circle cx="${n1(m.x)}" cy="${n1(m.y)}" r="13.5" class="w-planet"/><text x="${n1(m.x)}" y="${n1(m.y)}" text-anchor="middle" dominant-baseline="central" class="w-planet-glyph">${p.glyph}</text>${p.retro ? `<circle cx="${n1(m.x+11)}" cy="${n1(m.y-11)}" r="2.8" class="w-retro-dot"/>` : ''}</g>`);
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${W}`);
+  svg.innerHTML = parts.join('');
+  svg.setAttribute('aria-label', `${!chart.houses ? '無出生時間的星座盤' : '本命盤'}：太陽${SIGNS[chart.planets[0].sign].name}，月亮${SIGNS[chart.planets[1].sign].name}`);
+}
+
+function resultToText(data, chart){
+  const L=[];
+  L.push('【本命星盤】' + (data.who ? data.who : ''));
+  L.push('出生：' + data.dateLabel + (data.unknown ? '（時間不確定，以 12:00 計算）' : ' ' + data.timeLabel) + '；' + data.cityLabel);
+  if (data.question) L.push('想問的問題：' + data.question);
+  if (data.unknown) L.push('時間不確定：不顯示上升、天頂與宮位；行星位置以當地中午 12:00 計算。');
+  L.push('');
+  const sun=chart.planets[0], moon=chart.planets[1];
+  L.push('太陽：' + SIGNS[sun.sign].name + ' ' + sun.deg + (sun.house ? '，第 ' + sun.house + ' 宮' : ''));
+  if (data.unknown && chart.moonPossible.length > 1) L.push('月亮：當日可能為 ' + chart.moonPossible.map(i=>SIGNS[i].name).join(' 或 ') + '（中午位置 ' + SIGNS[moon.sign].name + ' ' + moon.deg + '）');
+  else L.push('月亮：' + SIGNS[moon.sign].name + ' ' + moon.deg + (moon.house ? '，第 ' + moon.house + ' 宮' : ''));
+  if (chart.houses){ const as=signOf(chart.houses.asc); L.push('上升：' + as.name + ' ' + fmtDeg(chart.houses.asc)); }
+  else L.push('上升：不顯示（時間不確定）');
+  L.push('');
+  L.push('行星位置：');
+  chart.planets.forEach(p=>L.push(`${p.glyph} ${p.zh}：${p.signName} ${p.deg}${p.house ? '，第 ' + p.house + ' 宮' : ''}${p.retro ? '（逆行）' : ''}`));
+  L.push('');
+  L.push('主要相位：');
+  if (chart.aspects.length) chart.aspects.forEach(a=>L.push(`${chart.planets[a.i].zh} ${a.name} ${chart.planets[a.j].zh}（${a.orb.toFixed(1)}°）`));
+  else L.push('無');
+  L.push('');
+  L.push('元素（十顆行星）：' + Object.keys(chart.elementCount).map(k=>k+' '+chart.elementCount[k]).join('、'));
+  L.push('模式（十顆行星）：' + Object.keys(chart.modeCount).map(k=>k+' '+chart.modeCount[k]).join('、'));
+  L.push('');
+  L.push('占星是象徵系統，僅供自我探索與對話參考，不取代醫療、法律、財務或其他專業建議。');
+  return L.join('\n');
+}
+
+function renderResult(data, chart){
+  $('resultTitle').textContent = (data.who ? data.who + ' 的本命盤' : '你的本命盤');
+  $('resultMeta').textContent = data.dateLabel + (data.unknown ? '（時間不確定，以 12:00 計算）' : ' ' + data.timeLabel) + ' · ' + data.cityLabel + ' · ' + (chart.houses ? chart.houses.system : '無宮位');
+  $('houseBadge').textContent = chart.houses ? chart.houses.short : '無宮位';
+
+  const sun=chart.planets[0], moon=chart.planets[1];
+  let bigHtml = bigCard('☉ 太陽', SIGNS[sun.sign].glyph, SIGNS[sun.sign].name, sun.deg, sun.house ? '第 ' + sun.house + ' 宮' : '');
+  if (data.unknown && chart.moonPossible.length > 1){
+    bigHtml += bigCard('☽ 月亮', SIGNS[moon.sign].glyph, chart.moonPossible.map(i=>SIGNS[i].name).join('／'), moon.deg, '當日可能換座');
+  } else {
+    bigHtml += bigCard('☽ 月亮', SIGNS[moon.sign].glyph, SIGNS[moon.sign].name, moon.deg, moon.house ? '第 ' + moon.house + ' 宮' : '');
+  }
+  if (chart.houses){
+    const as=signOf(chart.houses.asc);
+    bigHtml += bigCard('↗ 上升', as.glyph, as.name, fmtDeg(chart.houses.asc), '');
+  } else {
+    bigHtml += bigCard('↗ 上升', '', '—', '', '不確定出生時間');
+  }
+  $('bigThree').innerHTML = bigHtml;
+
+  const notes = [];
+  if (data.unknown) notes.push('出生時間不確定：行星位置以當地中午 12:00 計算，不顯示上升、天頂與宮位。');
+  if (data.unknown && chart.moonPossible.length > 1) notes.push('月亮在當天經過 ' + chart.moonPossible.map(i=>SIGNS[i].name).join('、') + '，實際星座可能是其中之一。');
+  if (chart.houses && chart.houses.polar) notes.push('此地位於高緯度，Placidus 宮位無法穩定計算，已改用整宮制。');
+  $('chartNotes').textContent = notes.join(' ');
+  $('chartNotes').hidden = notes.length === 0;
+
+  if (chart.houses){
+    const as=signOf(chart.houses.asc), mc=signOf(chart.houses.mc);
+    $('chartCaption').textContent = '上升：' + as.glyph + ' ' + as.name + ' ' + fmtDeg(chart.houses.asc) + '　｜　天頂：' + mc.glyph + ' ' + mc.name + ' ' + fmtDeg(chart.houses.mc);
+  } else {
+    $('chartCaption').textContent = '未提供出生時間：不顯示上升、天頂與宮位；盤面以 0° 牡羊定向。';
+  }
+  drawWheel(chart);
+
+  let ih = '';
+  ih += interpItem('太陽', '☉', sun.sign, SUN_TEXTS[sun.sign]);
+  if (!data.unknown || chart.moonPossible.length <= 1){
+    ih += interpItem('月亮', '☽', moon.sign, MOON_TEXTS[moon.sign]);
+  } else {
+    chart.moonPossible.forEach(si => { ih += interpItem('月亮（當日可能）', '☽', si, MOON_TEXTS[si]); });
+  }
+  if (chart.houses){
+    const as=signOf(chart.houses.asc);
+    ih += interpItem('上升', '↗', signIndex(chart.houses.asc), ASC_TEXTS[signIndex(chart.houses.asc)]);
+  } else {
+    ih += `<article class="interp-item unknown"><h4>↗ 上升 不顯示</h4><p>出生時間不確定時，上升星座、天頂與十二宮位都不列入解讀。太陽與其他行星的星座仍可參考。</p></article>`;
+  }
+  $('interp').innerHTML = ih;
+  $('balance').innerHTML = `<h4>元素與模式 <small style="font-weight:400;color:var(--muted)">（十顆行星）</small></h4>` +
+    `<div class="balance-row"><span class="balance-label">元素</span>${chips(chart.elementCount, ['火','土','風','水'], k=>k+'象')}</div>` +
+    `<div class="balance-row"><span class="balance-label">模式</span>${chips(chart.modeCount, ['開創','固定','變動'], k=>k)}</div>`;
+
+  $('planetsBody').innerHTML = chart.planets.map(p => {
+    const s=SIGNS[p.sign];
+    return `<tr><td>${p.glyph} ${p.zh}</td><td><span style="color:var(--gold)">${s.glyph}</span> ${s.name}</td><td>${p.deg}${p.retro ? '<span class="retro">逆</span>' : ''}</td><td>${p.house ? '第 ' + p.house + ' 宮' : '—'}</td></tr>`;
+  }).join('');
+
+  if (chart.aspects.length){
+    $('aspects').innerHTML = chart.aspects.map(a => {
+      const p=chart.planets[a.i], q=chart.planets[a.j];
+      return `<div class="aspect-row ${a.tone}"><div class="sym">${a.symbol}</div><div class="who">${p.glyph} ${p.zh} <em>${a.name}</em> ${q.glyph} ${q.zh}</div><div class="orb">${a.orb.toFixed(1)}°</div></div>`;
+    }).join('');
+  } else {
+    $('aspects').innerHTML = '<p class="muted">這張盤沒有落在容許度內的主要相位。</p>';
+  }
+  return resultToText(data, chart);
+}
+
+/* -------- 表單與事件 -------- */
+let lastText = '';
+function showForm(){
+  $('result').hidden = true;
+  $('formCard').hidden = false;
+  $('formCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showError(msg, openManual){
+  const m=$('formMsg'); m.textContent = msg;
+  if (openManual) $('manualBox').open = true;
+  m.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function readForm(){
+  const ds = $('birthDate').value;
+  if (!ds) throw new Error('請選擇出生日期。');
+  const [y,m,d] = ds.split('-').map(Number);
+  if (!y || y < 1900) throw new Error('請選擇 1900 年之後的出生日期。');
+  const unknown = $('unknownTime').checked;
+  let hh=12, mm=0, timeLabel='00:00';
+  if (!unknown){
+    const ts = $('birthTime').value;
+    if (!ts) throw new Error('請填出生時間，或勾選「不確定出生時間」。');
+    const [h0,m0] = ts.split(':').map(Number);
+    hh=h0; mm=m0; timeLabel = String(h0).padStart(2,'0') + ':' + String(m0).padStart(2,'0');
+  } else { timeLabel = '12:00'; }
+  const cityRaw = $('city').value.trim();
+  const mLat = $('manualLat').value.trim(), mLon = $('manualLon').value.trim();
+  let lat, lon, tz, cityLabel;
+  if (mLat || mLon){
+    if (!mLat || !mLon) throw new Error('手動座標需要同時填寫緯度與經度。');
+    lat = parseFloat(mLat); lon = parseFloat(mLon);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error('緯度請填 -90 到 90 之間的數字。');
+    if (!Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error('經度請填 -180 到 180 之間的數字（東經為正、西經為負）。');
+    tz = $('manualTz').value || 'Asia/Taipei';
+    cityLabel = cityRaw || '手動座標';
+  } else {
+    const c = lookupCity(cityRaw);
+    if (!c) throw new Error('城市名單中找不到「' + cityRaw + '」。請從建議名單選擇，或展開下方手動輸入經緯度與時區。');
+    lat = c.lat; lon = c.lon; tz = c.tz; cityLabel = c.name;
+  }
+  const utcMs = localToUTC(y,m,d,hh,mm,tz);
+  const futureCheck = unknown ? localToUTC(y,m,d,0,0,tz) : utcMs;
+  if (!Number.isFinite(utcMs) || futureCheck > Date.now()) throw new Error('出生日期不能晚於今天。');
+  const who = $('who').value.trim();
+  const question = $('question').value.trim();
+  return {y,m,d,hh,mm,unknown,lat,lon,tz,cityLabel,displayCity:cityRaw||cityLabel,who,question,utcMs,timeLabel,
+    dateLabel: ds, cityInfo:cityLabel};
+}
+function runChart(){
+  $('formMsg').textContent = '';
+  if (!A){ showError('星曆元件沒有載入。請確認網路連線後重新整理這個頁面。'); return; }
+  let data;
+  try { data = readForm(); }
+  catch(e){ showError(e.message, /城市|手動/.test(e.message)); return; }
+  let chart;
+  try { chart = computeChart(data); }
+  catch(e){ showError('計算時發生問題，請確認日期、時間與地點後再試一次。'); return; }
+  lastText = renderResult(data, chart);
+  $('formCard').hidden = true;
+  $('result').hidden = false;
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  $('result').focus({preventScroll:true});
+}
+function updateCityHint(){
+  const raw = $('city').value.trim();
+  if (!raw){ $('cityHint').textContent = '輸入城市，或從建議名單選擇。'; return; }
+  const c = lookupCity(raw);
+  $('cityHint').textContent = c ? `${c.name}：${Math.abs(c.lat).toFixed(2)}°${c.lat < 0 ? 'S' : 'N'}，${Math.abs(c.lon).toFixed(2)}°${c.lon < 0 ? 'W' : 'E'} · ${c.tz}` : '名單中找不到這個城市；可展開下方手動輸入經緯度與時區。';
+}
+function init(){
+  $('cityList').innerHTML = Object.keys(CITIES).map(n => `<option value="${esc(n)}"></option>`).join('');
+  let zones = [];
+  try { zones = Intl.supportedValuesOf('timeZone'); } catch(e){}
+  if (!zones.length) zones = ['Asia/Taipei','Asia/Tokyo','Asia/Shanghai','Asia/Hong_Kong','Asia/Singapore','America/New_York','America/Los_Angeles','Europe/London','Europe/Paris','Australia/Sydney'];
+  $('manualTz').innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
+  $('manualTz').value = 'Asia/Taipei';
+  $('birthDate').max = todayISO();
+  updateCityHint();
+  $('city').addEventListener('input', updateCityHint);
+  $('unknownTime').addEventListener('change', () => {
+    const u = $('unknownTime').checked;
+    $('birthTime').disabled = u;
+    $('birthTime').placeholder = u ? '時間不確定（以中午 12:00 計算）' : '';
+  });
+  $('chartForm').addEventListener('submit', e => { e.preventDefault(); runChart(); });
+  $('sampleBtn').addEventListener('click', () => {
+    $('who').value = '範例';
+    $('birthDate').value = '1990-06-15';
+    $('birthTime').value = '08:30';
+    $('unknownTime').checked = false; $('birthTime').disabled = false;
+    $('city').value = '台北市';
+    $('manualLat').value = ''; $('manualLon').value = ''; $('manualTz').value = 'Asia/Taipei';
+    $('question').value = '';
+    updateCityHint();
+    $('chartForm').requestSubmit();
+  });
+  $('editBtn').addEventListener('click', showForm);
+  $('copyBtn').addEventListener('click', async () => {
+    const b = $('copyBtn');
+    const done = () => { b.textContent='已複製'; setTimeout(()=>b.textContent='複製完整結果',2200); };
+    try {
+      if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lastText); done(); }
+      else {
+        const ta=document.createElement('textarea'); ta.value=lastText; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+        const ok=document.execCommand('copy'); document.body.removeChild(ta); if(ok) done(); else { b.textContent='複製失敗'; setTimeout(()=>b.textContent='複製完整結果',2200); }
+      }
+    } catch(e){
+      const ta=document.createElement('textarea'); ta.value=lastText; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+      let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+      document.body.removeChild(ta);
+      if(ok) done(); else { b.textContent='複製失敗，請手動選取'; setTimeout(()=>b.textContent='複製完整結果',2200); }
+    }
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
