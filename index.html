@@ -291,7 +291,7 @@ body::after {
     <div id="movingYaociBlock" style="display:none;margin-top:14px;"><div id="movingYaociContent"></div></div>
   </div>
 
-  <div class="card" id="huGuaCard" style="display:none;"><div class="card-label">互卦</div><h2 id="huGuaTitle">——</h2>
+  <div class="card" id="huGuaCard" style="display:none;"><div class="card-label">互卦</div><h2 id="huGuaTitle">——</h2><p class="tip-text" id="huGuaNote" style="margin:0 0 12px;"></p>
     <div class="guaci-block"><div class="guaci-label">場域狀態</div><div class="guaci-text" id="huFieldDesc">——</div></div>
     <div class="guaci-block"><div class="guaci-label">王弼本 · 卦辭</div><div class="guaci-text" id="huGuaciText">——</div></div>
     <div id="huMovingYaociContent" style="margin-top:14px;"></div>
@@ -533,9 +533,15 @@ function renderResult(){
   const benLow=getTrigram(lines,[0,1,2]), benUp=getTrigram(lines,[3,4,5]);
   const movingIdx=lines.map((l,i)=>l.moving?i:-1).filter(i=>i!==-1);
   const hasMoving=movingIdx.length>0;
-  let bianLines=null,bianLow=null,bianUp=null, huLow=null,huUp=null,huNote=null;
+  let bianLines=null,bianLow=null,bianUp=null, huLow=null,huUp=null,huLines=null,huNote='';
   if(hasMoving){ bianLines=lines.map(l=>({yang:l.moving?!l.yang:l.yang,moving:false})); bianLow=getTrigram(bianLines,[0,1,2]); bianUp=getTrigram(bianLines,[3,4,5]);
-    const hl=getTrigram(lines,[1,2,3]), hu=getTrigram(lines,[2,3,4]); huLow=hl; huUp=hu; }
+    // 互卦等於本卦時（乾、坤）改用變卦重算；仍等於本卦或變卦就不定義。與 yi-star.html、daYanDivination.html 相同
+    const keyOf=arr=>arr.map(l=>l.yang?'y':'n').join(''), huOf=arr=>[1,2,3,2,3,4].map(i=>({yang:arr[i].yang,moving:false}));
+    huLines=huOf(lines);
+    if(keyOf(huLines)===keyOf(lines)){ huLines=huOf(bianLines);
+      if([keyOf(lines),keyOf(bianLines)].includes(keyOf(huLines))){ huLines=null; huNote='用本卦、變卦推出來的互卦，都和原卦重複，所以這次互卦不定義。'; }
+      else huNote='本卦的互卦還是自己，這裡的互卦改由變卦推出。'; }
+    if(huLines){ huLow=getTrigram(huLines,[0,1,2]); huUp=getTrigram(huLines,[3,4,5]); } }
   const q=document.getElementById('questionField').value.trim();
   document.getElementById('questionDisplay').textContent=q?`「${q}」`:'';
   const benHex=getHexagram(benUp.key,benLow.key);
@@ -549,7 +555,7 @@ function renderResult(){
   const movingBlock=document.getElementById('movingYaociBlock'), movingContent=document.getElementById('movingYaociContent');
   if(hasMoving&&benHex){ renderYaoci(movingContent,benHex.no,movingIdx); movingBlock.style.display=''; } else movingBlock.style.display='none';
   const huCard=document.getElementById('huGuaCard');
-  if(hasMoving&&huLow&&huUp){ const huHex=getHexagram(huUp.key,huLow.key); huCard.style.display=''; document.getElementById('huGuaTitle').textContent=huHex?`第${huHex.no}卦　${huHex.name}`:`${huUp.name}${huLow.name}卦`; document.getElementById('huFieldDesc').textContent=huHex&&FIELD_DESC[huHex.no]?FIELD_DESC[huHex.no]:'——'; document.getElementById('huGuaciText').textContent=huHex&&GUACI[huHex.no]?GUACI[huHex.no]:'——'; renderYaoci(document.getElementById('huMovingYaociContent'), huHex?huHex.no:null, movingIdx); } else huCard.style.display='none';
+  if(hasMoving&&huLow&&huUp){ const huHex=getHexagram(huUp.key,huLow.key); huCard.style.display=''; document.getElementById('huGuaNote').textContent=huNote; document.getElementById('huGuaNote').style.display=huNote?'':'none'; document.getElementById('huGuaTitle').textContent=huHex?`第${huHex.no}卦　${huHex.name}`:`${huUp.name}${huLow.name}卦`; document.getElementById('huFieldDesc').textContent=huHex&&FIELD_DESC[huHex.no]?FIELD_DESC[huHex.no]:'——'; document.getElementById('huGuaciText').textContent=huHex&&GUACI[huHex.no]?GUACI[huHex.no]:'——'; renderYaoci(document.getElementById('huMovingYaociContent'), huHex?huHex.no:null, movingIdx); } else huCard.style.display='none';
   const bianCard=document.getElementById('bianGuaCard');
   if(hasMoving&&bianLines){ const bianHex=getHexagram(bianUp.key,bianLow.key); bianCard.style.display=''; document.getElementById('bianGuaTitle').textContent=bianHex?`第${bianHex.no}卦　${bianHex.name}`:`${bianUp.name}${bianLow.name}卦`; document.getElementById('bianFieldDesc').textContent=bianHex&&FIELD_DESC[bianHex.no]?FIELD_DESC[bianHex.no]:'——'; document.getElementById('bianGuaciText').textContent=bianHex&&GUACI[bianHex.no]?GUACI[bianHex.no]:'——'; renderYaoci(document.getElementById('bianMovingYaociContent'), bianHex?bianHex.no:null, movingIdx); } else bianCard.style.display='none';
   const summaryDiv=document.getElementById('hexSummary');
@@ -558,15 +564,15 @@ function renderResult(){
   const suppSection=document.getElementById('suppGuaSection'), suppTrio=document.getElementById('suppGuaTrio');
   if(!hasMoving){ const upKey=benUp.key, lowKey=benLow.key; const errHex=getErrorHex(upKey,lowKey), covHex=getCoverHex(upKey,lowKey), exHex=getExchangeHex(upKey,lowKey); suppTrio.innerHTML=''; const labels=['錯　卦','覆　卦','交　卦'], descs=['你的陰影面','對方立場','內外對調']; [errHex,covHex,exHex].forEach((hex,i)=>{ const div=document.createElement('div'); div.style.cssText='padding:16px;border:1px solid rgba(0,0,0,0.08);border-radius:6px;background:#ffffff;text-align:center;'; div.innerHTML=hex?`<div style="font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:6px;">${labels[i]}</div><div style="font-size:10px;color:var(--ash);margin-bottom:8px;">${descs[i]}</div><div style="font-size:16px;letter-spacing:3px;">第${hex.no}卦</div><div style="font-size:15px;color:var(--gold);margin-top:4px;">${hex.name}</div>`:`<div style="color:var(--ash);font-size:12px;">${labels[i]}<br>—</div>`; suppTrio.appendChild(div); }); suppSection.style.display=''; } else suppSection.style.display='none';
   const trio=document.getElementById('hexTrio'); trio.innerHTML='';
-  function makeItem(label,arr,low,up,undef){ const item=document.createElement('div'); item.className=`hex-item${undef?' undef':''}`; let lh='<div class="hex-lines">'; if(arr&&!undef){ arr.forEach((l,i)=>{ const isM=movingIdx.includes(i)&&arr===lines; const marker=isM?`<span class="moving-marker">${l.yang?'○':'×'}</span>`:''; lh+=`<div class="hex-line ${l.yang?'yang':'yin'}">${marker}</div>`; }); } lh+='</div>'; const hx=!undef?getHexagram(up.key,low.key):null; item.innerHTML=`${lh}<div class="hex-info"><div class="hex-type-lbl">${label}</div>${undef?'<div class="hex-undef-txt">無動爻，不適用</div>':`<div class="hex-name">${hx?'第'+hx.no+'卦 '+hx.name:up.name+low.name+'卦'}</div><div class="hex-nat">${up.symbol} ${low.symbol}</div>`}</div>`; return item; }
+  function makeItem(label,arr,low,up,undef){ const item=document.createElement('div'); item.className=`hex-item${undef?' undef':''}`; let lh='<div class="hex-lines">'; if(arr&&!undef){ arr.forEach((l,i)=>{ const isM=movingIdx.includes(i)&&arr===lines; const marker=isM?`<span class="moving-marker">${l.yang?'○':'×'}</span>`:''; lh+=`<div class="hex-line ${l.yang?'yang':'yin'}">${marker}</div>`; }); } lh+='</div>'; const hx=!undef?getHexagram(up.key,low.key):null; item.innerHTML=`${lh}<div class="hex-info"><div class="hex-type-lbl">${label}</div>${undef?`<div class="hex-undef-txt">${hasMoving?'與原卦重複，不定義':'無動爻，不適用'}</div>`:`<div class="hex-name">${hx?'第'+hx.no+'卦 '+hx.name:up.name+low.name+'卦'}</div><div class="hex-nat">${up.symbol} ${low.symbol}</div>`}</div>`; return item; }
   trio.appendChild(makeItem('本 卦',lines,benLow,benUp,false));
-  if(hasMoving&&huLow&&huUp){ const huDisp=[1,2,3,2,3,4].map(idx=>({yang:lines[idx].yang,moving:false})); trio.appendChild(makeItem('互 卦',huDisp,huLow,huUp,false)); } else trio.appendChild(makeItem('互 卦',null,null,null,true));
+  if(hasMoving&&huLow&&huUp){ trio.appendChild(makeItem('互 卦',huLines,huLow,huUp,false)); } else trio.appendChild(makeItem('互 卦',null,null,null,true));
   if(hasMoving&&bianLines){ trio.appendChild(makeItem('變 卦',bianLines,bianLow,bianUp,false)); } else trio.appendChild(makeItem('變 卦',null,null,null,true));
   const nums=Array.from({length:6},(_,i)=>document.getElementById(`inp${i}`).value);
-  let txt=''; if(q) txt+=`問題：${q}\n\n`; txt+=`起卦數字：\n`; nums.forEach(n=>txt+=`${n}\n`); const YAO_SHORT=['初','二','三','四','五','上']; const fmt=(up,lo)=>{const hx=getHexagram(up.key,lo.key); return hx?'第'+hx.no+'卦'+hx.name:up.nature+lo.nature;}; txt+=`\n本卦：${fmt(benUp,benLow)}`; txt+=`\n互卦：${(hasMoving&&huLow&&huUp)?fmt(huUp,huLow):'不定義'}`; txt+=`\n變卦：${(hasMoving&&bianLow&&bianUp)?fmt(bianUp,bianLow):'不定義'}`; txt+=`\n動爻：${movingIdx.length>0?movingIdx.map(i=>YAO_SHORT[i]).join('、'):'無'}`;
+  let txt=''; if(q) txt+=`問題：${q}\n\n`; txt+=`起卦數字：\n`; nums.forEach(n=>txt+=`${n}\n`); const YAO_SHORT=['初','二','三','四','五','上']; const fmt=(up,lo)=>{const hx=getHexagram(up.key,lo.key); return hx?'第'+hx.no+'卦'+hx.name:up.nature+lo.nature;}; txt+=`\n本卦：${fmt(benUp,benLow)}`; txt+=`\n互卦：${(hasMoving&&huLow&&huUp)?fmt(huUp,huLow):'不定義'}${huNote?`（${huNote.replace(/。$/,'')}）`:''}`; txt+=`\n變卦：${(hasMoving&&bianLow&&bianUp)?fmt(bianUp,bianLow):'不定義'}`; txt+=`\n動爻：${movingIdx.length>0?movingIdx.map(i=>YAO_SHORT[i]).join('、'):'無'}`;
   baseCopyText=txt; updateCopyText();
   const btn=document.getElementById('copyBtn'); btn.classList.remove('copied'); document.getElementById('copyIcon').textContent='⊕'; document.getElementById('copyLabel').textContent='一鍵複製';
-  const guideText=document.getElementById('movingLineGuide'); if(!hasMoving) guideText.textContent='本卦無動爻，只看本卦卦辭，互卦與變卦不適用。'; else if(movingIdx.length===1) guideText.textContent=`本卦有一個動爻（${['初','二','三','四','五','上'][movingIdx[0]]}爻），以該爻爻辭為解卦關鍵。`; else guideText.textContent=`本卦有多個動爻（${movingIdx.map(i=>['初','二','三','四','五','上'][i]).join('、')}爻），以最能呼應問題的動爻爻辭為主。`;
+  const guideText=document.getElementById('movingLineGuide'); if(!hasMoving) guideText.textContent='本卦無動爻，只看本卦卦辭，互卦與變卦不適用。'; else if(movingIdx.length===1) guideText.textContent=`本卦有一個動爻（${['初','二','三','四','五','上'][movingIdx[0]]}爻），以該爻爻辭為解卦關鍵。`; else guideText.textContent=`本卦有多個動爻（${movingIdx.map(i=>['初','二','三','四','五','上'][i]).join('、')}爻），以最能呼應問題的動爻爻辭為主。`; if(huNote) guideText.textContent+=huNote;
 }
 function copyText(){ updateCopyText(); const text=document.getElementById('copyBlock').textContent; const doSuccess=()=>{ const btn=document.getElementById('copyBtn'); btn.classList.add('copied'); document.getElementById('copyIcon').textContent='✓'; document.getElementById('copyLabel').textContent='已複製！'; setTimeout(()=>{ btn.classList.remove('copied'); document.getElementById('copyIcon').textContent='⊕'; document.getElementById('copyLabel').textContent='一鍵複製'; },2500); }; const doFallback=()=>{ if(fallbackCopy(text)) doSuccess(); else document.getElementById('copyLabel').textContent='複製失敗，請手動選取文字'; }; if(navigator.clipboard) navigator.clipboard.writeText(text).then(doSuccess).catch(doFallback); else doFallback(); }
 function fallbackCopy(text){ const el=document.createElement('textarea'); el.value=text; el.style.cssText='position:fixed;opacity:0'; document.body.appendChild(el); el.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(el); return ok; }

@@ -84,7 +84,8 @@ dl{display:grid;grid-template-columns:7em 1fr;gap:8px 12px;margin:14px 0 0}dt{co
 <section class="band" id="pal"><h2 id="dt"></h2><p class="m" id="ds"></p><div id="det"></div></section>
 <section class="band alt"><h2>六種卦象，各落在哪裡</h2><p class="m" id="sn"></p><div id="sig"></div></section>
 <section class="band two"><div><h2>同一個圓盤</h2><p>黃道 360 度，外圈是十二星座，內圈是六十四卦，每卦六爻，共 384 格。行星停在哪一度，就停在哪一卦哪一爻。占到的卦也在同一圈上有位置，三套系統因此能放進同一張盤。</p>
-<p class="m" style="margin-top:12px">卦與黃道的對應取自人類圖的曼陀羅，屬外部參照，待驗證。紅點是設計，其餘是意識，金底是本、互、變卦，金框是錯、覆、交卦。</p></div><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="黃道與六十四卦對照圓盤"></svg></section>
+<p class="m" style="margin-top:12px">卦與黃道的對應取自人類圖的曼陀羅，屬外部參照，待驗證。紅點是設計，其餘是意識，金底是本、互、變卦，金框是錯、覆、交卦。</p>
+<p class="m" style="margin-top:12px">本、互、變落在動爻上，有幾個動爻就有幾個落點；沒有動爻時，本卦落在卦的中心。錯、覆、交看的是整個卦，只落在卦的中心。與本卦相同的覆卦、交卦不另外標示。</p></div><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="黃道與六十四卦對照圓盤"></svg></section>
 <section class="band alt"><div class="two"><div><h2>出生盤落在六個爻位的次數</h2><div id="bars"></div><p class="m" style="margin-top:12px">26 個落點各屬一個爻位，前段是意識，後段紅色是設計。金色標出這次動的爻。</p></div>
 <div><h2>出生盤摘要</h2><dl id="facts"></dl></div></div>
 <div class="act"><button class="go" id="cp">複製整份盤面</button></div>
@@ -472,9 +473,14 @@ function wheel(){
   const tx=(l,r,t,s,x='')=>{const a=p(l,r);return`<text x="${a[0]}" y="${a[1]}" font-size="${s}" ${x}>${t}</text>`};
   let h=[290,250,214].map(r=>`<circle cx="300" cy="300" r="${r}" fill="none" stroke="var(--line)"/>`).join('');
   SIGNS.forEach((s,i)=>h+=ln(i*30,250,290,'var(--line)')+tx(i*30+15,270,s.short,15));
-  const R={本:118,互:92,變:118,錯:66,覆:40,交:66};
-  WHEEL.forEach((g,i)=>{const c=hs.find(x=>x.g===g),l=302+i*5.625;h+=ln(l,214,250,'var(--line)');
-    if(c)h+=`<path d="M${p(l,214)}L${p(l,250)}A250 250 0 0 0 ${p(l+5.625,250)}L${p(l+5.625,214)}Z" ${MAIN.includes(c.r)?'fill="var(--cast)"':'fill="none" stroke="var(--cast)" stroke-width="2"'}/>`+ln(c.lon,R[c.r]+12,214,'var(--cast)',1.5)+tx(c.lon,R[c.r],c.r,18,'font-weight="700"');
+  // 同一卦只畫一次卦位、標一次卦名；卦裡的每個落點各有一條指針，匯到卦名
+  const R={本:118,互:92,變:118,錯:66,覆:40,交:66},put=[];
+  WHEEL.forEach((g,i)=>{const cs=hs.filter(x=>x.g===g),c=cs.find(x=>MAIN.includes(x.r))||cs[0],l=302+i*5.625;h+=ln(l,214,250,'var(--line)');
+    if(c){const ls=[...new Set(cs.map(x=>x.lon))],rs=[...new Set(cs.map(x=>x.r))],mid=l+ls.reduce((s,x)=>s+norm(x-l),0)/ls.length;
+      const xy=r=>p(mid,r).map(Number),free=r=>{const[x,y]=xy(r);return put.every(q=>Math.hypot(q.x-x,(q.y-y)*1.1)>=9*(q.n+rs.length)+3)};
+      const r=[R[c.r],...[118,92,66,40]].find(free)||R[c.r],t=p(mid,r+13);put.push({x:xy(r)[0],y:xy(r)[1],n:rs.length});
+      h+=`<path d="M${p(l,214)}L${p(l,250)}A250 250 0 0 0 ${p(l+5.625,250)}L${p(l+5.625,214)}Z" ${MAIN.includes(c.r)?'fill="var(--cast)"':'fill="none" stroke="var(--cast)" stroke-width="2"'}/>`
+        +ls.map(x=>{const a=p(x,214);return`<line class="cast" x1="${a[0]}" y1="${a[1]}" x2="${t[0]}" y2="${t[1]}" stroke="var(--cast)" stroke-width="1.5"/>`}).join('')+tx(mid,r,rs.join(''),18,'class="castn" font-weight="700"')}
     h+=tx(l+2.8,232,g,13,c?(MAIN.includes(c.r)?'style="fill:#fff" ':'')+'font-weight="700"':'')});
   N.pts.forEach(x=>{const a=p(x.lon,x.d?182:201);h+=`<circle cx="${a[0]}" cy="${a[1]}" r="6" fill="var(${x.d?'--red':'--ink'})"/>`+(x.d?'':tx(x.lon,160,SHORT[x.i],14))});
   $('wheel').innerHTML=h;
