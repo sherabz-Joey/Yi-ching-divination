@@ -88,7 +88,8 @@ dl{display:grid;grid-template-columns:7em 1fr;gap:8px 12px;margin:14px 0 0}dt{co
 <p class="m" style="margin-top:12px">本、互、變落在動爻上，有幾個動爻就有幾個落點；沒有動爻時，本卦落在卦的中心。錯、覆、交看的是整個卦，只落在卦的中心。與本卦相同的覆卦、交卦不另外標示。</p></div><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="黃道與六十四卦對照圓盤"></svg></section>
 <section class="band alt"><div class="two"><div><h2>出生盤落在六個爻位的次數</h2><div id="bars"></div><p class="m" style="margin-top:12px">26 個落點各屬一個爻位，前段是意識，後段紅色是設計。金色標出這次動的爻。</p></div>
 <div><h2>出生盤摘要</h2><dl id="facts"></dl></div></div>
-<div class="act"><button class="go" id="cp">複製整份盤面</button></div>
+<div class="act"><button class="go" id="cp" type="button">複製整份盤面</button></div>
+<div id="cpbox" hidden style="margin-top:14px"><p class="m">這個瀏覽器不讓網頁自動複製。內容在下面，長按或全選後複製就可以。</p><textarea id="cptext" readonly rows="10" aria-label="整份盤面文字" style="width:100%;margin-top:8px;font-size:16px"></textarea></div>
 <p class="m" style="margin-top:20px">64 組原廠設定人人都有。盤上有落點，讀成比較容易被叫醒；沒有落點，不代表沒有這組設定。出生盤和六組數字要屬於同一個人，兩邊才能放在一起讀。占星與人類圖在這裡是外部參照，待驗證。資料只在這個頁面裡計算，不會上傳。</p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
@@ -423,7 +424,7 @@ function run(){
   let q;try{q=read();$('msg').textContent=''}catch(e){$('msg').textContent=(typeof e==='string'?e:'算不出來，請檢查資料。')+(S?'盤面仍是上一次的。':'');return false}
   const N=natal(q),K=cast(q.ns),hs=K.out.flatMap(x=>x.ls.map(l=>{const lon=at(x.g,l);return{...x,l,lon,h:houseOf(lon,N.cusps)}}));
   N.pts.forEach(p=>p.h=houseOf(p.lon,N.cusps));
-  S={q,N,K,hs,sel:hs[0].h};$('out').hidden=false;$('hint').textContent='資料只在這個頁面裡計算，不會上傳。';draw();return true;
+  S={q,N,K,hs,sel:hs[0].h};$('out').hidden=false;$('cpbox').hidden=true;$('hint').textContent='資料只在這個頁面裡計算，不會上傳。';draw();return true;
 }
 const pal=h=>S.N.hs?HOUSE[h][0]:SIGNS[h-1].name,tag=(x)=>x.r+' '+x.g+(x.l==null?'':'.'+(x.l+1));
 const lines=(x,mv)=>`<div class="ls" aria-hidden="true">${x.a.map((y,i)=>`<i class="${y?'':'n'} ${mv.includes(i)?'v':''}"></i>`).reverse().join('')}</div>`;
@@ -505,7 +506,12 @@ $('fm').addEventListener('submit',e=>{e.preventDefault();go()});
 $('clr').onclick=()=>{FS.forEach(i=>$(i).value='');$('unk').checked=false;vis();blank()};
 $('demo').onclick=()=>{const D=['範例',1990,6,15,8,30,'台北市','','','','現在這份工作，下一步怎麼走？','096153','223685','574745','646642','006464','053350'];FS.forEach((i,k)=>$(i).value=D[k]);$('unk').checked=false;vis();go()};
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S){S.sel=+b.dataset.h;detail();$('pal').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
-$('cp').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}$('cp').textContent=ok?'已複製':'複製失敗，請再按一次';setTimeout(()=>$('cp').textContent='複製整份盤面',2000)};
+// 複製：先用同步方式（LINE、臉書內建瀏覽器也能用），不行再用剪貼簿功能，都不行就把內容攤開
+const put=async s=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();
+  if(!ok)try{await Promise.race([navigator.clipboard.writeText(s),new Promise((_,no)=>setTimeout(no,1500))]);ok=true}catch{}return ok};
+$('cp').onclick=async()=>{const ok=await put(text),t=$('cptext');t.value=text;$('cpbox').hidden=ok;if(!ok){t.focus();t.select()}
+  $('cp').textContent=ok?'已複製':'請從下方複製';setTimeout(()=>$('cp').textContent='複製整份盤面',2500)};
 vis();blank();
 }
 </script>
