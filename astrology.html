@@ -63,6 +63,9 @@ input:disabled{opacity:.5;background:#eee8dc;cursor:not-allowed}
 .check-line{display:flex;align-items:center;gap:9px;font-weight:400;color:var(--muted);font-size:14px;padding-top:27px}
 .check-line input{width:19px;height:19px;accent-color:var(--gold);flex:none}
 .city-hint{font-size:12px;color:var(--muted);min-height:1.5em}
+.pick{grid-column:1/-1;display:grid;gap:12px}.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.check-line.full{grid-column:1/-1;padding-top:0;min-height:44px}
+select:disabled{opacity:.5;background:#eee8dc;cursor:not-allowed}
 .manual{margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}
 .manual summary{cursor:pointer;color:var(--gold);font-size:13px;font-weight:500;letter-spacing:.02em}
 .manual-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;margin-top:12px}
@@ -206,40 +209,41 @@ h1 .plus{font-size:.7em;color:var(--gold-soft);letter-spacing:.1em}
     <h2 id="formTitle" class="sr-only">輸入出生資料</h2>
     <form id="chartForm" novalidate>
       <div class="form-grid">
-        <label class="field">姓名或暱稱 <span class="optional">（選填）</span>
+        <label class="field full"><span>姓名或暱稱 <span class="optional">（選填）</span></span>
           <input type="text" id="who" maxlength="40" autocomplete="off" placeholder="例如：Joey">
         </label>
-        <label class="field">出生年月日
-          <input type="date" id="birthDate" min="1900-01-01" required>
-        </label>
-        <label class="field">出生時間 <span class="optional">（到分鐘）</span>
-          <input type="time" id="birthTime" step="60" required>
-        </label>
-        <label class="check-line"><input type="checkbox" id="unknownTime"> 不確定出生時間</label>
+        <div class="pick three">
+          <label class="field">年（西元）<select id="yy" required></select></label>
+          <label class="field">月<select id="mon" required></select></label>
+          <label class="field">日<select id="dd" required></select></label>
+        </div>
+        <div class="pick two">
+          <label class="field">時（24 小時制）<select id="hh"></select></label>
+          <label class="field">分<select id="mi"></select></label>
+        </div>
+        <label class="check-line full"><input type="checkbox" id="unknownTime"> 不確定出生時間</label>
         <label class="field full">出生城市
-          <input type="text" id="city" list="cityList" autocomplete="off" placeholder="-">
+          <select id="city"></select>
           <span id="cityHint" class="city-hint"></span>
         </label>
       </div>
-      <datalist id="cityList"></datalist>
 
-      <details id="manualBox" class="manual">
-        <summary>城市不在名單？手動輸入經緯度與時區</summary>
+      <div id="manualBox" class="manual" hidden>
         <div class="manual-grid">
           <label class="field">緯度（北緯為正）
-            <input type="number" id="manualLat" step="0.0001" min="-90" max="90" inputmode="decimal" placeholder="例如：25.033">
+            <input type="number" id="manualLat" step="any" min="-90" max="90" placeholder="-">
           </label>
           <label class="field">經度（東經為正）
-            <input type="number" id="manualLon" step="0.0001" min="-180" max="180" inputmode="decimal" placeholder="例如：121.5654">
+            <input type="number" id="manualLon" step="any" min="-180" max="180" placeholder="-">
           </label>
           <label class="field">時區
             <select id="manualTz"></select>
           </label>
         </div>
-        <p class="city-hint">若同時填寫緯度與經度，會優先使用手動座標與這裡選的時區。</p>
-      </details>
+        <p class="city-hint">在 Google 地圖長按出生地點，就會顯示緯度與經度。</p>
+      </div>
 
-      <label class="field full" style="margin-top:16px">想問的問題 <span class="optional">（選填；只留在這台裝置，會寫進複製文字，不影響計算）</span>
+      <label class="field full" style="margin-top:16px"><span>想問的問題 <span class="optional">（選填；只留在這台裝置，會寫進複製文字，不影響計算）</span></span>
         <textarea id="question" maxlength="500" autocomplete="off" placeholder="例如：我現在的工作方向，最值得留意的是什麼？"></textarea>
       </label>
 
@@ -521,15 +525,6 @@ const CITIES = {
   '孟買':{lat:19.0760,lon:72.8777,tz:'Asia/Kolkata'},
   '新德里':{lat:28.6139,lon:77.2090,tz:'Asia/Kolkata'}
 };
-const CITY_ALIASES = {
-  '台北':'台北市','臺北':'台北市','臺中':'台中市','台中':'台中市',
-  '台南':'台南市','臺南':'台南市','高雄':'高雄市','桃園':'桃園市','新北':'新北市',
-  '基隆':'基隆市','新竹':'新竹市','嘉義':'嘉義市','宜蘭':'宜蘭市','花蓮':'花蓮市',
-  '台東':'台東市','臺東':'台東市','澎湖':'澎湖縣','金門':'金門縣','馬祖':'連江縣',
-  '雪梨':'雪梨','悉尼':'雪梨','舊金山':'舊金山','三藩市':'舊金山','新德里':'新德里',
-  '德里':'新德里','胡志明':'胡志明市','東京':'東京','大阪':'大阪','首爾':'首爾'
-};
-
 function signIndex(lon){ return Math.floor(norm(lon)/30) % 12; }
 function signOf(lon){ return SIGNS[signIndex(lon)]; }
 function fmtDeg(lon){
@@ -553,17 +548,7 @@ function localToUTC(y,m,d,h,min,tz){
   u = wall - tzOffset(u,tz);
   return u;
 }
-function todayISO(){
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-}
-function lookupCity(raw){
-  const name = String(raw||'').trim();
-  if (CITIES[name]) return {name, ...CITIES[name]};
-  const alias = CITY_ALIASES[name];
-  if (alias && CITIES[alias]) return {name:alias, ...CITIES[alias]};
-  return null;
-}
+function lookupCity(name){ return CITIES[name] ? {name, ...CITIES[name]} : null; }
 
 /* -------- 天文計算 -------- */
 function eclipticLon(body, time){
@@ -952,39 +937,37 @@ function showForm(){
   $('formCard').hidden = false;
   $('formCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function showError(msg, openManual){
+function showError(msg){
   const m=$('formMsg'); m.textContent = msg;
-  if (openManual) $('manualBox').open = true;
   m.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function readForm(){
-  const ds = $('birthDate').value;
-  if (!ds) throw new Error('請選擇出生日期。');
-  const [y,m,d] = ds.split('-').map(Number);
-  if (!y || y < 1900) throw new Error('請選擇 1900 年之後的出生日期。');
+  const num = id => $(id).value === '' ? null : +$(id).value;
+  const y = num('yy'), m = num('mon'), d = num('dd');
+  if (y === null || m === null || d === null) throw new Error('請選擇完整的出生年、月、日。');
+  if (d > new Date(Date.UTC(y, m, 0)).getUTCDate()) throw new Error(`${y} 年 ${m} 月沒有 ${d} 日，請重新選擇。`);
+  const ds = y + '-' + p2(m) + '-' + p2(d);
   const unknown = $('unknownTime').checked;
-  let hh=12, mm=0, timeLabel='00:00';
+  let hh=12, mm=0;
   if (!unknown){
-    const ts = $('birthTime').value;
-    if (!ts) throw new Error('請填出生時間，或勾選「不確定出生時間」。');
-    const [h0,m0] = ts.split(':').map(Number);
-    hh=h0; mm=m0; timeLabel = String(h0).padStart(2,'0') + ':' + String(m0).padStart(2,'0');
-  } else { timeLabel = '12:00'; }
-  const cityRaw = $('city').value.trim();
-  const mLat = $('manualLat').value.trim(), mLon = $('manualLon').value.trim();
+    if (num('hh') === null || num('mi') === null) throw new Error('請選擇出生的時與分，或勾選「不確定出生時間」。');
+    hh = num('hh'); mm = num('mi');
+  }
+  const timeLabel = p2(hh) + ':' + p2(mm);
+  const cityRaw = $('city').value;
   let lat, lon, tz, cityLabel;
-  if (mLat || mLon){
-    if (!mLat || !mLon) throw new Error('手動座標需要同時填寫緯度與經度。');
+  if (cityRaw === 'own'){
+    const mLat = $('manualLat').value.trim(), mLon = $('manualLon').value.trim();
+    if (!mLat || !mLon) throw new Error('請同時填寫緯度與經度。');
     lat = parseFloat(mLat); lon = parseFloat(mLon);
     if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error('緯度請填 -90 到 90 之間的數字。');
     if (!Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error('經度請填 -180 到 180 之間的數字（東經為正、西經為負）。');
     tz = $('manualTz').value;
-    if (!tz) throw new Error('手動座標需要選擇時區。');
-    cityLabel = cityRaw || '手動座標';
+    if (!tz) throw new Error('請選擇出生地的時區。');
+    cityLabel = `自訂地點（${lat}, ${lon}）`;
   } else {
-    if (!cityRaw || cityRaw === '-') throw new Error('請輸入出生城市。');
     const c = lookupCity(cityRaw);
-    if (!c) throw new Error('城市名單中找不到「' + cityRaw + '」。請從建議名單選擇，或展開下方手動輸入經緯度與時區。');
+    if (!c) throw new Error('請選擇出生城市。');
     lat = c.lat; lon = c.lon; tz = c.tz; cityLabel = c.name;
   }
   const utcMs = localToUTC(y,m,d,hh,mm,tz);
@@ -992,7 +975,7 @@ function readForm(){
   if (!Number.isFinite(utcMs) || futureCheck > Date.now()) throw new Error('出生日期不能晚於今天。');
   const who = $('who').value.trim();
   const question = $('question').value.trim();
-  return {y,m,d,hh,mm,unknown,lat,lon,tz,cityLabel,displayCity:cityRaw||cityLabel,who,question,utcMs,timeLabel,
+  return {y,m,d,hh,mm,unknown,lat,lon,tz,cityLabel,who,question,utcMs,timeLabel,
     dateLabel: ds, cityInfo:cityLabel};
 }
 function runChart(){
@@ -1000,7 +983,7 @@ function runChart(){
   if (!A){ showError('星曆元件沒有載入。請確認網路連線後重新整理這個頁面。'); return; }
   let data;
   try { data = readForm(); }
-  catch(e){ showError(e.message, /找不到|手動/.test(e.message)); return; }
+  catch(e){ showError(e.message); return; }
   let chart;
   try { chart = computeChart(data); }
   catch(e){ showError('計算時發生問題，請確認日期、時間與地點後再試一次。'); return; }
@@ -1014,36 +997,40 @@ function runChart(){
   $('result').scrollIntoView({behavior:'smooth',block:'start'});
   $('result').focus({preventScroll:true});
 }
-function updateCityHint(){
-  const raw = $('city').value.trim();
-  if (!raw){ $('cityHint').textContent = '輸入城市，或從建議名單選擇。'; return; }
-  const c = lookupCity(raw);
-  $('cityHint').textContent = c ? `${c.name}：${Math.abs(c.lat).toFixed(2)}°${c.lat < 0 ? 'S' : 'N'}，${Math.abs(c.lon).toFixed(2)}°${c.lon < 0 ? 'W' : 'E'} · ${c.tz}` : '名單中找不到這個城市；可展開下方手動輸入經緯度與時區。';
+const p2 = n => String(n).padStart(2,'0');
+function fillSelect(id, from, to, fmt){
+  const step = from < to ? 1 : -1, o = ['<option value="">-</option>'];
+  for (let i=from; step > 0 ? i <= to : i >= to; i += step) o.push(`<option value="${i}">${fmt ? fmt(i) : i}</option>`);
+  $(id).innerHTML = o.join('');
 }
+function updateCity(){
+  const v = $('city').value, c = lookupCity(v);
+  $('manualBox').hidden = v !== 'own';
+  $('cityHint').textContent = c ? `${Math.abs(c.lat).toFixed(2)}°${c.lat < 0 ? 'S' : 'N'}，${Math.abs(c.lon).toFixed(2)}°${c.lon < 0 ? 'W' : 'E'} · ${c.tz}` : v === 'own' ? '' : '找不到城市時，選最下方的「自己輸入經緯度」。';
+}
+function updateTime(){ $('hh').disabled = $('mi').disabled = $('unknownTime').checked; }
 function init(){
-  $('cityList').innerHTML = Object.keys(CITIES).map(n => `<option value="${esc(n)}"></option>`).join('');
+  fillSelect('yy', new Date().getFullYear(), 1900); fillSelect('mon', 1, 12); fillSelect('dd', 1, 31);
+  fillSelect('hh', 0, 23, p2); fillSelect('mi', 0, 59, p2);
+  const names = Object.keys(CITIES), inTw = n => CITIES[n].tz === 'Asia/Taipei', inAsia = n => !inTw(n) && CITIES[n].tz.startsWith('Asia/');
+  const group = (label, f) => `<optgroup label="${label}">` + names.filter(f).map(n => `<option>${esc(n)}</option>`).join('') + '</optgroup>';
+  $('city').innerHTML = '<option value="">-</option>' + group('台灣', inTw) + group('亞洲', inAsia) + group('美洲、歐洲、大洋洲', n => !inTw(n) && !inAsia(n)) + '<optgroup label="找不到城市"><option value="own">自己輸入經緯度</option></optgroup>';
   let zones = [];
   try { zones = Intl.supportedValuesOf('timeZone'); } catch(e){}
   if (!zones.length) zones = ['Asia/Taipei','Asia/Tokyo','Asia/Shanghai','Asia/Hong_Kong','Asia/Singapore','America/New_York','America/Los_Angeles','Europe/London','Europe/Paris','Australia/Sydney'];
   $('manualTz').innerHTML = '<option value="">-</option>' + zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
-  $('birthDate').max = todayISO();
-  updateCityHint();
-  $('city').addEventListener('input', updateCityHint);
-  $('unknownTime').addEventListener('change', () => {
-    const u = $('unknownTime').checked;
-    $('birthTime').disabled = u;
-    $('birthTime').placeholder = u ? '時間不確定（以中午 12:00 計算）' : '';
-  });
+  updateCity(); updateTime();
+  $('city').addEventListener('change', updateCity);
+  $('unknownTime').addEventListener('change', updateTime);
   $('chartForm').addEventListener('submit', e => { e.preventDefault(); runChart(); });
   $('sampleBtn').addEventListener('click', () => {
     $('who').value = 'Joey';
-    $('birthDate').value = '1990-06-15';
-    $('birthTime').value = '08:30';
-    $('unknownTime').checked = false; $('birthTime').disabled = false;
+    Object.entries({yy:1990, mon:6, dd:15, hh:8, mi:30}).forEach(([k,v]) => { $(k).value = v; });
+    $('unknownTime').checked = false; updateTime();
     $('city').value = '台北市';
     $('manualLat').value = ''; $('manualLon').value = ''; $('manualTz').value = '';
     $('question').value = '';
-    updateCityHint();
+    updateCity();
     $('chartForm').requestSubmit();
   });
   ['astro','hd'].forEach(k => {
