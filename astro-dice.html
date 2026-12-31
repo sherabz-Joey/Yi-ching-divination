@@ -44,8 +44,9 @@ input:focus,textarea:focus{border-color:var(--gold-soft);box-shadow:0 0 0 3px rg
 .item{border-left:2px solid var(--gold-soft);padding-left:15px;margin-bottom:14px}.item h3{font-family:var(--serif);font-size:17px;font-weight:600;margin:0 0 4px}.item p{margin:0;color:#4d463c;font-size:15px;line-height:1.9}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left;font-weight:600}thead th{font-size:12px;letter-spacing:.08em;color:var(--gold)}tr.sum td{color:var(--gold);font-weight:700}
 .note{font-size:12px;color:var(--muted);line-height:1.9;margin:12px 0 0}
-.deep .btn.primary{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:66px;font-size:19px;letter-spacing:.14em;line-height:1.5;text-decoration:none;text-align:center}.deep .btn small{font-size:12px;font-weight:400;letter-spacing:.06em}
-.deep ol{margin:16px 0 0;padding-left:1.4em;font-size:14px;line-height:1.9;color:#4d463c}.safe{font-size:13px;line-height:1.9;color:var(--muted);margin:14px 0 6px;padding:12px 14px;border-left:2px solid var(--gold-soft);background:#fffdf9}.safe b,.deep ol b{color:var(--ink)}
+.step{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 22px;align-items:center}.step .btn{display:flex;align-items:center;justify-content:center;min-height:62px;font-size:18px;letter-spacing:.12em;text-decoration:none;text-align:center}.step h3{font-family:var(--serif);font-size:17px;font-weight:600;margin:0 0 4px;line-height:1.5}.step p{margin:0;font-size:14px;line-height:1.9;color:#4d463c}#next{margin-top:18px;padding-top:20px;border-top:1px solid var(--line);scroll-margin-top:12px}.btn.primary.done,.btn.primary.done:hover{background:transparent;color:var(--gold)}
+@media(max-width:600px){.step{grid-template-columns:minmax(0,1fr)}.step>div{order:-1}}
+.safe{font-size:13px;line-height:1.9;color:var(--muted);margin:14px 0 6px;padding:12px 14px;border-left:2px solid var(--gold-soft);background:#fffdf9}.safe b,.step p b{color:var(--ink)}
 .msg.ok{background:#f3f0e0;color:#5b4a14;border-color:#e0d6ac;margin:12px 0 0}#prompt{height:220px;font-size:13px;line-height:1.7;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
@@ -80,15 +81,19 @@ summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
     <div class="card stage"><h2 id="rq"></h2><p class="when" id="when"></p><div class="dice" id="dice"></div></div>
     <div class="card"><h2>這一刻的訊息</h2><p class="sentence" id="sentence"></p><div id="items"></div></div>
     <div class="card deep"><h2>想看得更深</h2>
-      <a class="btn primary" id="gem" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">深入解讀這一刻<small>用我自己的 Gemini</small></a>
+      <div class="step"><button type="button" class="btn primary" id="gcopy">一鍵複製</button>
+        <div><h3>第一步：先複製這次的結果</h3><p>更深入的解讀，由你自己的 Google Gemini 來寫。它還不知道你問了什麼、擲出什麼，所以要先把問題和三顆骰子複製起來，等一下貼給它看。</p></div></div>
       <div class="msg ok" id="gemMsg" role="status"></div>
-      <ol><li>按下按鈕，你的問題和三顆骰子會<b>自動複製</b>，並開啟 Google 的 Gemini。</li><li>在 Gemini 的輸入框<b>貼上</b>（手機長按、電腦按 Ctrl+V 或 ⌘V），再送出。</li></ol>
-      <p class="safe"><b>會看到 Google 登入畫面嗎？</b>有可能，這是正常的。解讀用的是你自己的 Gemini 帳號，登入也只在 Google 官方網站進行，本站看不到、也不會要你的帳號密碼。登入前可以看一下網址，應該是 <b>gemini.google.com</b> 或 <b>accounts.google.com</b>。</p>
-      <details><summary>先看看會貼上什麼內容</summary><textarea id="prompt" readonly aria-label="要貼給 Gemini 的內容"></textarea><button type="button" class="btn" id="pcopy">只複製，不開啟</button></details></div>
+      <div id="next" hidden>
+        <div class="step"><a class="btn primary" id="gem" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">開啟 Gemini</a>
+          <div><h3>第二步：開啟 Gemini，把剛剛複製的內容貼上</h3><p>點一下輸入框，<b>貼上</b>（手機長按，電腦按 Ctrl+V 或 ⌘V），再按送出，解讀就會出現。</p></div></div>
+        <p class="safe"><b>如果出現 Google 登入畫面，是正常的。</b>因為用的是你自己的 Gemini 帳號。登入只在 Google 官方網站進行，本站看不到、也不會要你的帳號密碼。登入前可以看一下網址，應該是 <b>gemini.google.com</b> 或 <b>accounts.google.com</b>。</p>
+      </div>
+      <details id="peek"><summary>看看複製了什麼內容</summary><textarea id="prompt" readonly aria-label="要貼給 Gemini 的內容"></textarea></details></div>
     <div class="card"><h2>計算過程</h2>
       <table><thead><tr><th></th><th>行星</th><th>星座</th><th>宮位</th></tr></thead><tbody id="calc"></tbody></table>
-      <p class="note" id="how"></p></div>
-    <div class="card"><div class="row"><button type="button" class="btn primary" id="copy">一鍵複製結果</button><button type="button" class="btn" id="new">占另一個問題</button></div></div>
+      <p class="note" id="how"></p><button type="button" class="btn" id="copy" style="margin-top:14px">複製計算過程</button></div>
+    <div class="card"><div class="row"><button type="button" class="btn" id="new">占另一個問題</button></div></div>
   </section>
 
   <div class="card" id="histCard" hidden><h2>占過的問題</h2><div id="hist"></div><button type="button" class="btn" id="clear">清除紀錄</button><p class="note">紀錄只留在這台裝置的瀏覽器，最多 20 筆。</p></div>
@@ -127,12 +132,13 @@ function show(rec,again){
   $('dice').innerHTML=[[p[1]+V,nm[0],p[2]],[s[1]+V,nm[1],s[2]],[h,nm[2],w[0]]].map(x=>`<figure>${die(x[0])}<figcaption>${x[1]}<small>${x[2]}</small></figcaption></figure>`).join('');
   $('sentence').innerHTML=`<b>${p[2]}</b>，以<b>${s[2]}</b>的方式，出現在<b>${w[0]}</b>的領域。`;
   $('items').innerHTML=[['行星：'+nm[0],p[3]],[`星座：${nm[1]}（${EL[b%4]}象、${MO[b%3]}）`,s[3]],['宮位：'+nm[2],w[1]],['問問自己',p[4]]].map(x=>`<div class="item"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');
-  $('prompt').value=ask(rec);$('gemMsg').textContent='';
+  $('prompt').value=ask(rec);reset();
   $('calc').innerHTML=[['報數',c.n],['日期（年、月、日）',c.day],['時刻（三個餘數）',c.t],['合數',c.sum],['除以 12 的餘數',c.r.map(x=>x||'0 → 12')]].map((r,i)=>`<tr class="${i==4?'sum':''}"><td>${r[0]}</td>${r[1].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+`<tr class="sum"><td>結果</td>${nm.map(v=>`<td>${v}</td>`).join('')}</tr>`;
   const f=x=>x.toLocaleString('en-US');
   $('how').textContent=`時刻的算法：${p2(rec.at.h)}:${p2(rec.at.n)}:${p2(rec.at.s)}.${p3(rec.at.ms)} 是當天第 ${f(c.ms)} 毫秒。${f(c.ms)} ÷ 12 餘 ${c.t[0]}；商 ${f(c.q)} ÷ 12 餘 ${c.t[1]}；商 ${f(c.q2)} ÷ 12 餘 ${c.t[2]}。`+(rec.num.match(/../g).includes('00')?'報數 00 以 100 計算。':'')+(rec.res>=5?`這個瀏覽器的時間約以 ${rec.res} 毫秒為一格，時刻可能沒有精確到 1 毫秒。`:'');
   $('form').hidden=true;$('result').hidden=false;$('result').scrollIntoView({block:'start'});$('result').focus({preventScroll:true});hist()}
 function text(rec){const c=compute(rec.num,rec.at),nm=names(c),[a,b,h]=c.f;return['【占星骰子】','問題：'+rec.q,`起占時刻：${when(rec.at)}（${rec.at.z}）`,'報數：'+rec.num,'',`結果：${nm.join('｜')}`,`${P[a-1][2]}，以${S[b-1][2]}的方式，出現在${H[h-1][0]}的領域。`,'','計算：',...['行星','星座','宮位'].map((k,i)=>`${k}：${c.n[i]}＋${c.day[i]}＋${c.t[i]}＝${c.sum[i]}，除以 12 餘 ${c.r[i]}${c.r[i]?'':'（算 12）'} → ${nm[i]}`)].join('\n')}
+function reset(){$('gemMsg').textContent='';$('next').hidden=true;$('peek').open=false;$('gcopy').textContent='一鍵複製';$('gcopy').classList.remove('done')}
 function ask(rec){const c=compute(rec.num,rec.at),nm=names(c),[a,b,h]=c.f;return`請你擔任一位溫暖、說話直接的占星骰子解讀者，用繁體中文（台灣用語）為我解讀這次的結果。
 
 【我的問題】
@@ -166,8 +172,10 @@ $('form').onsubmit=e=>e.preventDefault();
 $('new').onclick=()=>{$('question').value='';$('digits').value='';$('digits').oninput();$('msg').textContent='';$('result').hidden=true;$('form').hidden=false;$('form').scrollIntoView({block:'start'});$('question').focus({preventScroll:true})};
 const put=async s=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok)try{await navigator.clipboard.writeText(s);ok=true}catch{}return ok};
 const tap=async(b,s)=>{const o=b.textContent;b.disabled=true;b.textContent=await put(s)?'已複製':'複製失敗';setTimeout(()=>{b.textContent=o;b.disabled=false},2000)};
-$('copy').onclick=()=>tap($('copy'),text(cur));$('pcopy').onclick=()=>tap($('pcopy'),ask(cur));
-$('gem').onclick=()=>{put(ask(cur)).then(ok=>{$('gemMsg').textContent=ok?'內容已複製。到 Gemini 的輸入框貼上，再送出就好。':'這個瀏覽器不讓網頁自動複製。請展開下方「先看看會貼上什麼內容」，全選後複製，再貼到 Gemini。'})};
+$('copy').onclick=()=>tap($('copy'),text(cur));
+$('gcopy').onclick=async()=>{const ok=await put(ask(cur));$('gcopy').textContent=ok?'已複製 ✓':'一鍵複製';$('gcopy').classList.toggle('done',ok);
+  $('gemMsg').textContent=ok?'複製好了，接著做第二步。':'這個瀏覽器不讓網頁自動複製。請在下方的內容框全選並複製，再做第二步。';if(!ok){$('peek').open=true;$('prompt').select()}
+  $('next').hidden=false;$('next').scrollIntoView({block:'nearest'})};
 let arm=0;$('clear').onclick=()=>{if(!arm){arm=1;$('clear').textContent='再按一次確認清除';setTimeout(()=>{arm=0;$('clear').textContent='清除紀錄'},3000);return}log=[];save();hist()};
 $('map').innerHTML=Array.from({length:12},(_,i)=>`<div><b>${i+1}</b>${P[i][0]}</div><div><b>${i+1}</b>${S[i][0]}</div><div><b>${i+1}</b>${H[i][0]}</div>`).join('');
 hist();window.DICE={compute};
