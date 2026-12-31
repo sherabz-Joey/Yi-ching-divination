@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>占星骰子</title>
-<meta name="claude:search" content="占星骰子占卜工具：寫下問題、報六個數字，按下確定的那一刻與日期一起換算成行星、星座、宮位三顆骰子，並顯示完整計算過程與簡單解讀。米金色紙感頁面，也稱 astro dice、astrology dice。">
+<meta name="claude:search" content="占星骰子占卜工具：寫下問題、報六個數字、按下確定，得到行星、星座、宮位三顆骰子與簡單解讀，並可複製結果到自己的 Gemini 做更深入的解讀。米金色紙感頁面，也稱 astro dice、astrology dice。">
 <meta name="description" content="占星骰子：寫下問題、報六個數字，由你的報數與按下的那一刻，共同成為行星、星座、宮位三顆骰子。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +27,6 @@ input,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16
 textarea{min-height:84px;resize:vertical}
 #digits{font-size:30px;letter-spacing:.34em;text-align:center;font-family:var(--serif);font-variant-numeric:tabular-nums;padding-left:calc(12px + .34em)}
 input:focus,textarea:focus{border-color:var(--gold-soft);box-shadow:0 0 0 3px rgba(199,162,93,.2)}
-.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-6px 0 20px}
-.groups div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--muted);background:#fffdf9}.groups b{display:block;font-family:var(--serif);font-size:24px;line-height:1.4;color:var(--gold)}
 .btn{font:inherit;font-size:15px;font-weight:700;letter-spacing:.06em;border-radius:8px;border:1px solid var(--gold);cursor:pointer;min-height:48px;padding:0 22px;background:transparent;color:var(--gold);touch-action:manipulation}
 .btn.primary{background:var(--gold);color:#fff}.btn.primary:hover{background:#72521d}.btn:focus-visible,summary:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
 #cast{width:100%;min-height:62px;font-size:20px;letter-spacing:.4em;padding-left:.4em}
@@ -42,7 +40,6 @@ input:focus,textarea:focus{border-color:var(--gold-soft);box-shadow:0 0 0 3px rg
 @keyframes land{from{transform:rotate(-140deg) scale(.6);opacity:0}}.dice svg{animation:land .7s cubic-bezier(.2,.9,.3,1.1) backwards}.dice figure:nth-child(2) svg{animation-delay:.12s}.dice figure:nth-child(3) svg{animation-delay:.24s}
 .sentence{font-family:var(--serif);font-size:clamp(18px,2.8vw,22px);line-height:1.8;margin:0 0 18px}.sentence b{color:var(--gold);font-weight:600}
 .item{border-left:2px solid var(--gold-soft);padding-left:15px;margin-bottom:14px}.item h3{font-family:var(--serif);font-size:17px;font-weight:600;margin:0 0 4px}.item p{margin:0;color:#4d463c;font-size:15px;line-height:1.9}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left;font-weight:600}thead th{font-size:12px;letter-spacing:.08em;color:var(--gold)}tr.sum td{color:var(--gold);font-weight:700}
 .note{font-size:12px;color:var(--muted);line-height:1.9;margin:12px 0 0}
 .step{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 22px;align-items:center}.step .btn{display:flex;align-items:center;justify-content:center;min-height:62px;font-size:18px;letter-spacing:.12em;text-decoration:none;text-align:center}.step h3{font-family:var(--serif);font-size:17px;font-weight:600;margin:0 0 4px;line-height:1.5}.step p{margin:0;font-size:14px;line-height:1.9;color:#4d463c}#next{margin-top:18px;padding-top:20px;border-top:1px solid var(--line);scroll-margin-top:12px}.btn.primary.done,.btn.primary.done:hover{background:transparent;color:var(--gold)}
 @media(max-width:600px){.step{grid-template-columns:minmax(0,1fr)}.step>div{order:-1}}
@@ -50,7 +47,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .msg.ok{background:#f3f0e0;color:#5b4a14;border-color:#e0d6ac;margin:12px 0 0}#prompt{height:220px;font-size:13px;line-height:1.7;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
-.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;font-size:13px}.map b{color:var(--gold);display:inline-block;min-width:1.8em}
+.why{max-width:640px;margin:34px auto 0;color:var(--muted);font-size:14px;line-height:2}.why h2{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:.12em;color:var(--gold);text-align:center;margin:0 0 12px}.why p{margin:0 0 12px}.why b{color:var(--ink);font-weight:600}
 #hist button.h{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:#fffefb;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}#hist .h small{display:block;color:var(--muted);font-size:12px}
 .before{font-size:13px;color:var(--muted);line-height:1.9;margin:0 0 16px;padding:12px 14px;border-left:2px solid var(--gold-soft);background:#fffdf9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -61,7 +58,7 @@ summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
   <p class="eyebrow">Astro Dice · The Moment</p>
   <h1>占星骰子</h1>
   <p class="lead">你報的數，與你按下的那一刻，一起成為三顆骰子。</p>
-  <div class="pill">✦ 不用電腦亂數，由你的報數與按下的那一刻共同決定</div>
+  <div class="pill">✦ 一問一占，由你的報數與按下的那一刻共同決定</div>
 </header>
 <main class="wrap">
   <form id="form" class="card" novalidate>
@@ -69,7 +66,6 @@ summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
       <textarea id="question" maxlength="200" placeholder="例如：這次轉換跑道，我最該留意什麼？"></textarea></label>
     <label>報數 <small>（靜下心，寫下浮現的六個數字）</small>
       <input type="text" id="digits" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="------"></label>
-    <div class="groups" aria-hidden="true"><div>行星<b id="g0">-</b></div><div>星座<b id="g1">-</b></div><div>宮位<b id="g2">-</b></div></div>
     <p class="before">占卜之前：占星骰子是象徵工具，供自我探索，不取代醫療、法律、財務或其他專業建議。</p>
     <div class="msg" id="msg" role="alert"></div>
     <button type="submit" class="btn primary" id="cast">確定</button>
@@ -90,24 +86,21 @@ summary{cursor:pointer;color:var(--gold);font-weight:500;padding:8px 0}
         <p class="safe"><b>如果出現 Google 登入畫面，是正常的。</b>因為用的是你自己的 Gemini 帳號。登入只在 Google 官方網站進行，本站看不到、也不會要你的帳號密碼。登入前可以看一下網址，應該是 <b>gemini.google.com</b> 或 <b>accounts.google.com</b>。</p>
       </div>
       <details id="peek"><summary>看看複製了什麼內容</summary><textarea id="prompt" readonly aria-label="要貼給 Gemini 的內容"></textarea></details></div>
-    <div class="card"><h2>計算過程</h2>
-      <table><thead><tr><th></th><th>行星</th><th>星座</th><th>宮位</th></tr></thead><tbody id="calc"></tbody></table>
-      <p class="note" id="how"></p><button type="button" class="btn" id="copy" style="margin-top:14px">複製計算過程</button></div>
     <div class="card"><div class="row"><button type="button" class="btn" id="new">占另一個問題</button></div></div>
   </section>
 
   <div class="card" id="histCard" hidden><h2>占過的問題</h2><div id="hist"></div><button type="button" class="btn" id="clear">清除紀錄</button><p class="note">紀錄只留在這台裝置的瀏覽器，最多 20 筆。</p></div>
-  <details class="card"><summary>三顆骰子的 1 到 12 各代表什麼</summary><div class="map" id="map"></div>
-    <p class="note">每顆骰子：報數＋日期＋時刻，除以 12 看餘數，餘 0 算 12。日期以年對行星、月對星座、日對宮位。時刻是當天經過的毫秒數，連續除以 12 三次，依序取餘數。</p></details>
+  <section class="why"><h2>為什麼用數字來占？</h2>
+    <p><b>大衍之數。</b>《易經．繫辭》說「大衍之數五十，其用四十有九」，古人藉著數蓍草，把心中的疑問化為卦象。數，是人與天地對話的語言。這裡承接同樣的精神，請你親自報出數字，讓問題從你心裡出發。</p>
+    <p><b>共時性。</b>心理學家榮格認為，內在的心念與外在的事件，有時會在同一刻以有意義的方式相遇。你想著問題、報出數字、按下確定，那一刻便與你的問題相應，骰子映照的正是這個當下。</p></section>
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0'),p3=n=>String(n).padStart(3,'0');
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const P=[['太陽','☉','自我與生命力','你真正想成為的樣子，是這件事的核心。','這件事裡，什麼最能代表真正的你？'],['月亮','☽','情緒與安全感','先看見自己的感受與需要，答案藏在安心與不安之間。','怎樣的狀態，才會讓你真正安心？'],['水星','☿','思考與溝通','關鍵在資訊、對話與想法，說清楚就會有進展。','有哪一句話，你還沒有說出口？'],['金星','♀','愛與價值','關鍵在喜歡、珍惜與價值感，也可能和關係或金錢有關。','這件事裡，你最珍惜的是什麼？'],['火星','♂','行動與勇氣','需要行動、爭取或劃清界線，也要留意衝動。','你一直想做卻沒做的第一步是什麼？'],['木星','♃','擴展與信念','有成長與機會，視野打開，路就會變寬；也別過度樂觀。','如果相信會順利，你會怎麼做？'],['土星','♄','責任與界線','需要時間、紀律與承擔，慢慢來反而穩。','哪一份責任是你的，哪一份不是？'],['天王星','♅','改變與突破','可能有意外或轉折，舊方法不一定適用。','如果不照慣例，還有什麼可能？'],['海王星','♆','直覺與想像','直覺很強，但也容易看不清，先分辨期待與事實。','你看到的是事實，還是希望？'],['冥王星','♇','深層轉化','觸及深層的力量，有些東西要結束，新的才會開始。','你準備好放下什麼？'],['北交點','☊','成長方向','指向陌生但值得前往的方向，不舒服可能正是成長。','哪個選擇讓你害怕，卻也讓你期待？'],['南交點','☋','習慣與過去','你很熟悉這個模式，它是資源，也可能讓你停在原地。','這是你真正的選擇，還是習慣？']];
 const S=[['牡羊座','♈','直接主動','先踏出一步，別想太久。'],['金牛座','♉','穩定務實','放慢腳步，重視看得見的成果。'],['雙子座','♊','靈活交流','多問、多聊、多比較，保持彈性。'],['巨蟹座','♋','細膩守護','先照顧好感受與親近的人。'],['獅子座','♌','自信展現','大方表達，讓別人看見你。'],['處女座','♍','仔細整理','把細節理清楚，一步步改善。'],['天秤座','♎','協調平衡','聽聽另一方的想法，找出公平的做法。'],['天蠍座','♏','深入專注','看穿表面，誠實面對真正的問題。'],['射手座','♐','開闊探索','把眼光放遠，保留自由與樂觀。'],['摩羯座','♑','踏實負責','訂出目標與步驟，耐心累積。'],['水瓶座','♒','獨立創新','跳出慣例，用自己的方法試試。'],['雙魚座','♓','柔軟感受','相信直覺，也記得設好界線。']];
 const H=[['自我與形象','事情的起點在你自己身上。'],['金錢與自我價值','和資源、收入或自信有關。'],['學習與溝通','在日常對話、學習或身邊的人之間發生。'],['家庭與根基','回到家、內在或安身之處來看。'],['戀愛與創作','和喜歡的人、創作、樂趣或孩子有關。'],['工作與日常','落在工作方式、生活習慣與照顧自己。'],['伴侶與合作','關鍵在一對一的關係裡。'],['共享與信任','牽涉共同資源、信任或深層的連結。'],['遠行與信念','和學習、遠方、信仰或更大的視野有關。'],['事業與名聲','和目標、職位或別人怎麼看你有關。'],['朋友與願望','從社群、夥伴與長遠願望中找線索。'],['獨處與潛意識','先安靜下來，答案不在外面的聲音裡。']];
 const EL=['水','火','土','風'],MO=['變動','開創','固定'],V='\uFE0E';
-/* 規則：報數＋日期（年、月、日）＋時刻（當日毫秒連續除以 12 的三個餘數），除以 12 看餘數，餘 0 算 12 */
 function compute(num,d){
   const n=[0,2,4].map(i=>+num.slice(i,i+2)||100),day=[d.y,d.m,d.d],ms=((d.h*60+d.n)*60+d.s)*1000+d.ms,q=Math.floor(ms/12),q2=Math.floor(q/12),t=[ms%12,q%12,q2%12];
   const sum=n.map((x,i)=>x+day[i]+t[i]),r=sum.map(x=>x%12);
@@ -115,7 +108,6 @@ function compute(num,d){
 /* 按下的瞬間：以事件本身的時間戳回推，不受程式處理延遲影響 */
 const at=e=>{const lag=performance.now()-e.timeStamp;return Math.floor(Date.now()-(lag>=0&&lag<6e4?lag:0))};
 const stamp=ms=>{const x=new Date(ms),o=-x.getTimezoneOffset(),a=Math.abs(o);return{y:x.getFullYear(),m:x.getMonth()+1,d:x.getDate(),h:x.getHours(),n:x.getMinutes(),s:x.getSeconds(),ms:x.getMilliseconds(),z:'UTC'+(o<0?'-':'+')+Math.floor(a/60)+(a%60?':'+p2(a%60):'')+' '+(Intl.DateTimeFormat().resolvedOptions().timeZone||'')}};
-const res=(()=>{let a=Date.now(),b,k=0,m=1e9;const s=performance.now();while(k<3&&performance.now()-s<260){b=Date.now();if(b!==a){if(k)m=Math.min(m,b-a);a=b;k++}}return m===1e9?1:m})();
 const norm=s=>s.toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
 const half=s=>s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'').slice(0,6);
 const KEY='astro-dice-v1';let log=[],cur=null,down=null;
@@ -123,21 +115,17 @@ try{const x=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(x))log=x.filt
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
 const die=(g)=>{const pt=(r,n,o)=>Array.from({length:n},(_,i)=>{const a=(o+i*360/n)*Math.PI/180;return[100+r*Math.cos(a),100+r*Math.sin(a)]}),O=pt(90,10,-90),I=pt(53,5,-90),s=a=>a.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ');
   return`<svg viewBox="0 0 200 200" aria-hidden="true"><polygon class="d-f" points="${s(O)}"/>${I.map((p,i)=>`<line class="d-f" x1="${p[0]}" y1="${p[1]}" x2="${O[i*2][0]}" y2="${O[i*2][1]}"/>`).join('')}<polygon class="d-c" points="${s(I)}"/><text class="d-t" x="100" y="102">${g}</text></svg>`};
-const when=a=>`${a.y}/${p2(a.m)}/${p2(a.d)} ${p2(a.h)}:${p2(a.n)}:${p2(a.s)}.${p3(a.ms)}`;
+const when=a=>`${a.y}/${p2(a.m)}/${p2(a.d)} ${p2(a.h)}:${p2(a.n)}`;
 const names=c=>[P[c.f[0]-1][0],S[c.f[1]-1][0],`第 ${c.f[2]} 宮`];
 function show(rec,again){
   cur=rec;const c=compute(rec.num,rec.at),[a,b,h]=c.f,p=P[a-1],s=S[b-1],w=H[h-1],nm=names(c);
   $('again').textContent=again?'這個問題已經占過了，以下是當時的結果。想再占，請換一個問題。':'';
-  $('rq').textContent=rec.q;$('when').textContent=when(rec.at)+'　'+rec.at.z+'　報數 '+rec.num;
+  $('rq').textContent=rec.q;$('when').textContent=when(rec.at)+'　報數 '+rec.num;
   $('dice').innerHTML=[[p[1]+V,nm[0],p[2]],[s[1]+V,nm[1],s[2]],[h,nm[2],w[0]]].map(x=>`<figure>${die(x[0])}<figcaption>${x[1]}<small>${x[2]}</small></figcaption></figure>`).join('');
   $('sentence').innerHTML=`<b>${p[2]}</b>，以<b>${s[2]}</b>的方式，出現在<b>${w[0]}</b>的領域。`;
   $('items').innerHTML=[['行星：'+nm[0],p[3]],[`星座：${nm[1]}（${EL[b%4]}象、${MO[b%3]}）`,s[3]],['宮位：'+nm[2],w[1]],['問問自己',p[4]]].map(x=>`<div class="item"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');
   $('prompt').value=ask(rec);reset();
-  $('calc').innerHTML=[['報數',c.n],['日期（年、月、日）',c.day],['時刻（三個餘數）',c.t],['合數',c.sum],['除以 12 的餘數',c.r.map(x=>x||'0 → 12')]].map((r,i)=>`<tr class="${i==4?'sum':''}"><td>${r[0]}</td>${r[1].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+`<tr class="sum"><td>結果</td>${nm.map(v=>`<td>${v}</td>`).join('')}</tr>`;
-  const f=x=>x.toLocaleString('en-US');
-  $('how').textContent=`時刻的算法：${p2(rec.at.h)}:${p2(rec.at.n)}:${p2(rec.at.s)}.${p3(rec.at.ms)} 是當天第 ${f(c.ms)} 毫秒。${f(c.ms)} ÷ 12 餘 ${c.t[0]}；商 ${f(c.q)} ÷ 12 餘 ${c.t[1]}；商 ${f(c.q2)} ÷ 12 餘 ${c.t[2]}。`+(rec.num.match(/../g).includes('00')?'報數 00 以 100 計算。':'')+(rec.res>=5?`這個瀏覽器的時間約以 ${rec.res} 毫秒為一格，時刻可能沒有精確到 1 毫秒。`:'');
   $('form').hidden=true;$('result').hidden=false;$('result').scrollIntoView({block:'start'});$('result').focus({preventScroll:true});hist()}
-function text(rec){const c=compute(rec.num,rec.at),nm=names(c),[a,b,h]=c.f;return['【占星骰子】','問題：'+rec.q,`起占時刻：${when(rec.at)}（${rec.at.z}）`,'報數：'+rec.num,'',`結果：${nm.join('｜')}`,`${P[a-1][2]}，以${S[b-1][2]}的方式，出現在${H[h-1][0]}的領域。`,'','計算：',...['行星','星座','宮位'].map((k,i)=>`${k}：${c.n[i]}＋${c.day[i]}＋${c.t[i]}＝${c.sum[i]}，除以 12 餘 ${c.r[i]}${c.r[i]?'':'（算 12）'} → ${nm[i]}`)].join('\n')}
 function reset(){$('gemMsg').textContent='';$('next').hidden=true;$('peek').open=false;$('gcopy').textContent='一鍵複製';$('gcopy').classList.remove('done')}
 function ask(rec){const c=compute(rec.num,rec.at),nm=names(c),[a,b,h]=c.f;return`請你擔任一位溫暖、說話直接的占星骰子解讀者，用繁體中文（台灣用語）為我解讀這次的結果。
 
@@ -161,23 +149,21 @@ ${rec.q}
 像坐在對面跟我聊天，具體、白話，不說空話、官腔或制式免責聲明。不要斷言一定會發生什麼，也不要編造我沒提到的事；不確定的地方可以問我。如果我的處境可能有危險，請直接用白話提醒我先顧好安全。`}
 function hist(){$('histCard').hidden=!log.length;$('hist').replaceChildren(...log.map(r=>{const b=document.createElement('button'),s=document.createElement('small');b.type='button';b.className='h';b.textContent=r.q;s.textContent=when(r.at)+'　'+names(compute(r.num,r.at)).join('｜');b.append(s);b.onclick=()=>show(r);return b}))}
 $('question').oninput=()=>{$('msg').textContent=''};
-$('digits').oninput=()=>{$('msg').textContent='';const v=half($('digits').value);if($('digits').value!==v)$('digits').value=v;[0,1,2].forEach(i=>$('g'+i).textContent=v.slice(i*2,i*2+2)||'-')};
+$('digits').oninput=()=>{$('msg').textContent='';const v=half($('digits').value);if($('digits').value!==v)$('digits').value=v};
 $('cast').addEventListener('pointerdown',e=>{down=at(e)});
 $('cast').addEventListener('click',e=>{const t=e.detail&&down!==null?down:at(e);down=null;e.preventDefault();
   const q=$('question').value.trim(),num=half($('digits').value),bad=m=>{$('msg').textContent=m};bad('');
   if(!q||!norm(q))return bad('請先寫下想問的問題。');if(num.length<6)return bad(`請報滿六個數字，目前是 ${num.length} 個。`);
   const old=log.find(r=>norm(r.q)===norm(q));if(old)return show(old,true);
-  const rec={q,num,at:stamp(t),res};log.unshift(rec);log.length=Math.min(log.length,20);save();show(rec)});
+  const rec={q,num,at:stamp(t)};log.unshift(rec);log.length=Math.min(log.length,20);save();show(rec)});
 $('form').onsubmit=e=>e.preventDefault();
 $('new').onclick=()=>{$('question').value='';$('digits').value='';$('digits').oninput();$('msg').textContent='';$('result').hidden=true;$('form').hidden=false;$('form').scrollIntoView({block:'start'});$('question').focus({preventScroll:true})};
 const put=async s=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok)try{await navigator.clipboard.writeText(s);ok=true}catch{}return ok};
-const tap=async(b,s)=>{const o=b.textContent;b.disabled=true;b.textContent=await put(s)?'已複製':'複製失敗';setTimeout(()=>{b.textContent=o;b.disabled=false},2000)};
-$('copy').onclick=()=>tap($('copy'),text(cur));
+
 $('gcopy').onclick=async()=>{const ok=await put(ask(cur));$('gcopy').textContent=ok?'已複製 ✓':'一鍵複製';$('gcopy').classList.toggle('done',ok);
   $('gemMsg').textContent=ok?'複製好了，接著做第二步。':'這個瀏覽器不讓網頁自動複製。請在下方的內容框全選並複製，再做第二步。';if(!ok){$('peek').open=true;$('prompt').select()}
   $('next').hidden=false;$('next').scrollIntoView({block:'nearest'})};
 let arm=0;$('clear').onclick=()=>{if(!arm){arm=1;$('clear').textContent='再按一次確認清除';setTimeout(()=>{arm=0;$('clear').textContent='清除紀錄'},3000);return}log=[];save();hist()};
-$('map').innerHTML=Array.from({length:12},(_,i)=>`<div><b>${i+1}</b>${P[i][0]}</div><div><b>${i+1}</b>${S[i][0]}</div><div><b>${i+1}</b>${H[i][0]}</div>`).join('');
 hist();window.DICE={compute};
 }
 </script>
