@@ -31,6 +31,7 @@ nav{display:flex;gap:18px;margin-bottom:10px;font-size:14px}nav a{color:inherit;
 #grid>button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--cast);background:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
 .d{color:var(--red)}.c{background:var(--cast);color:#1f1412;padding:0 5px;font-weight:700;border-radius:2px}
+.c.o{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .pn{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}.pn b{font:700 18px "Noto Serif TC",serif}.pn span{font-size:13px;color:var(--mute)}
 #mid{grid-area:2/2/4/4;background:var(--field);color:#fff;padding:clamp(10px,2vw,24px);display:grid;align-content:center;gap:12px}
 .hx{display:flex;gap:clamp(8px,2.4vw,28px);justify-content:center}.hx figure{margin:0;flex:1;max-width:120px;text-align:center;font-size:14px;line-height:1.35}
@@ -41,7 +42,8 @@ nav{display:flex;gap:18px;margin-bottom:10px;font-size:14px}nav a{color:inherit;
 #det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;margin-top:20px}
 #det article{border-top:1px solid var(--line);padding-top:12px}#det p+p{margin-top:6px}
 .yc{font-family:"Noto Serif TC",serif;font-weight:700}
-#sig{display:grid;gap:0;margin-top:18px}#sig article{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 2fr;gap:8px 32px;padding:20px 0;border-top:1px solid var(--line)}
+#sig{display:grid;gap:0;margin-top:18px}#sig article{display:grid;grid-template-columns:minmax(260px,1.2fr) 2fr 1.6fr;gap:8px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.gp{padding:28px 0 12px;font-size:22px}.gp small{display:inline-block;margin-left:14px;font:400 14px 'Noto Sans TC',sans-serif}.hd{display:flex;gap:16px;align-items:flex-start}.hd .ls{width:56px;flex:none;gap:4px;margin:4px 0 0}.hd .ls i{height:6px}#sig .ls .v{color:var(--red)}
 #sig h3 span{display:block;margin-bottom:6px;font:700 14px/1.6 "Noto Sans TC",sans-serif;width:max-content}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px 56px}
 .bar{display:grid;grid-template-columns:7.5em 1fr 3.4em;gap:10px;align-items:center;margin-top:8px}.bar div{display:flex;height:26px;background:light-dark(#fff,#3a201c)}.bar i{display:block;height:100%;background:var(--ink)}.bar i+i{background:var(--field)}.bar mark{background:var(--cast);color:#1f1412;font-size:13px;padding:0 5px;border-radius:2px}
@@ -79,9 +81,9 @@ dl{display:grid;grid-template-columns:7em 1fr;gap:8px 12px;margin:14px 0 0}dt{co
 </div></header>
 <main>
 <section class="band" id="pal"><h2 id="dt"></h2><p class="m" id="ds"></p><div id="det"></div></section>
-<section class="band" style="background:var(--soft)"><h2>這一卦碰到出生盤的哪裡</h2><p class="m" id="sn"></p><div id="sig"></div></section>
+<section class="band" style="background:var(--soft)"><h2>六種卦象，各落在哪裡</h2><p class="m" id="sn"></p><div id="sig"></div></section>
 <section class="band two"><div><h2>同一個圓盤</h2><p>黃道 360 度，外圈是十二星座，內圈是六十四卦，每卦六爻，共 384 格。行星停在哪一度，就停在哪一卦哪一爻。占到的卦也在同一圈上有位置，三套系統因此能放進同一張盤。</p>
-<p class="m" style="margin-top:12px">卦與黃道的對應取自人類圖的曼陀羅，屬外部參照，待驗證。紅點是設計，其餘是意識，黃色是這次的卦。</p></div><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="黃道與六十四卦對照圓盤"></svg></section>
+<p class="m" style="margin-top:12px">卦與黃道的對應取自人類圖的曼陀羅，屬外部參照，待驗證。紅點是設計，其餘是意識，黃底是本、互、變卦，黑框是錯、覆、交卦。</p></div><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="黃道與六十四卦對照圓盤"></svg></section>
 <section class="band" style="background:var(--soft)"><div class="two"><div><h2>出生盤落在六個爻位的次數</h2><div id="bars"></div><p class="m" style="margin-top:12px">26 個落點各屬一個爻位，前段是意識，後段紅色是設計。黃色標出這次動的爻。</p></div>
 <div><h2>出生盤摘要</h2><dl id="facts"></dl></div></div>
 <div class="act"><button class="go" id="cp">複製整份盤面</button></div>
@@ -360,7 +362,9 @@ const AREA=[,[2,1],[3,1],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[1,3],[1,2],[
 const SHORT=['日','地','北','南','月','水','金','火','木','土','天','海','冥'];
 const POS=['初爻　行動','二爻　感受','三爻　意志','四爻　信任','五爻　洞見','上爻　邊界'],YN=['初','二','三','四','五','上'];
 const TYPE={G:'生產者，等待回應',MG:'顯示生產者，等待回應、行動前告知',P:'投射者，等待邀請',M:'顯示者，行動前告知',R:'反映者，等一個月亮週期'},AUTH={sp:'情緒',sacral:'薦骨',spleen:'直覺',ego:'意志力',g:'自我投射',mental:'環境',lunar:'月亮'},DEFN=['無定義','一分人','二分人','三分人','四分人'];
-const ROLE={本:['現在','本卦'],互:['過程','互卦'],變:['走向','變卦'],錯:['另一面','錯卦'],覆:['對方立場','覆卦'],交:['角色互換','交卦']};
+const ROLE={本:['現在','本卦'],互:['過程','互卦'],變:['走向','變卦'],錯:['沒看見的另一面','錯卦'],覆:['對方的立場','覆卦'],交:['角色互換後','交卦']};
+const MAIN='本互變',HOW={本:'六組數字直接得到',互:'二三四爻作下卦，三四五爻作上卦',變:'動爻陰陽反轉',錯:'六爻陰陽全部反轉',覆:'整卦上下翻轉',交:'上下兩個三爻卦對調'};
+const cl=r=>MAIN.includes(r)?'c':'c o';
 const hexNo=a=>{const k=a.map(x=>x?'y':'n').join('');return H64[k.slice(3)+k.slice(0,3)].no};
 const at=(g,l)=>norm(302+WHEEL.indexOf(g)*5.625+(l==null?2.8125:(l+.5)*.9375));
 const hx=g=>H[g].n+'・'+H[g].e;
@@ -375,7 +379,9 @@ function cast(ns){
     // 引擎 v2.4：互卦等於本卦時改用變卦重算；仍等於本卦或變卦就不定義
     let h=nu(b),re=false;if(hexNo(h)===hexNo(b)){h=nu(v);re=true;if([hexNo(b),hexNo(v)].includes(hexNo(h)))h=null}
     if(h)add('互',h,mv);add('變',v,mv);
-    note=!h?'互卦不定義：用本卦、變卦推出來的互卦，都和原卦重複。':re?'本卦的互卦還是自己，這裡的互卦改由變卦推出。':'';  }else{add('錯',b.map(x=>!x),[null]);add('覆',[...b].reverse(),[null]);add('交',[...b.slice(3),...b.slice(0,3)],[null])}
+    note=!h?'互卦不定義：用本卦、變卦推出來的互卦，都和原卦重複。':re?'本卦的互卦還是自己，這裡的互卦改由變卦推出。':'';  }
+  add('錯',b.map(x=>!x),[null]);add('覆',[...b].reverse(),[null]);add('交',[...b.slice(3),...b.slice(0,3)],[null]);
+  out.forEach(x=>{if('覆交'.includes(x.r)&&x.g===out[0].g)x.ls=[]});
   return{out,mv,note};
 }
 function natal(q){
@@ -389,11 +395,12 @@ function natal(q){
     for(let h=0;h<24;h++){const x=chart(localToUTC(q.y,q.m,q.d,h,30,q.tz));vary.push(x)}}
   return{r,hs,cusps,pts,vary};
 }
-function contact(g,l,N){
+function contact(g,l,N,view){
   const o=[],nm=p=>(p.d?'設計':'')+PL[p.i][1]+(p.v?'（時間不詳，未定）':''),on=N.pts.filter(p=>p.g===g),same=on.filter(p=>l!=null&&p.l===l+1);
   if(same.length)o.push(['同爻',`出生時${same.map(nm).join('、')}就停在這一爻。這件事叫醒的，是一直很容易醒的地方。`]);
-  else if(on.length)o.push(['同卦',`出生盤上這一卦有${on.map(p=>nm(p)+'（'+YN[p.l-1]+'爻）').join('、')}。同一組設定，這次換了一個爻位出現。`]);
+  else if(on.length)o.push(['同卦',`出生盤上這一卦有${on.map(p=>nm(p)+'（'+YN[p.l-1]+'爻）').join('、')}。${l==null?'這組設定比較容易被叫醒':'同一組設定，這次換了一個爻位出現'}。`]);
   else o.push(['新叫醒','出生盤上這一卦沒有落點。這組設定本來就在，這次由所問的事叫醒。']);
+  if(view)return on.length?o:[['沒有落點','出生盤上這一卦沒有行星。這組設定本來就在，只是平常較少注意到。']];
   CH.filter(c=>c[0]===g||c[1]===g).forEach(c=>{const p=c[0]===g?c[1]:c[0];if(!N.pts.some(x=>x.g===p))return;
     o.push(on.length?['本有通道',`出生盤原本就接通「${c[2]}」，另一頭是${hx(p)}。`]:['暫時接通',`碰上出生盤本有的${hx(p)}，「${c[2]}」通道在這件事上接起來。`])});
   return o;
@@ -422,17 +429,17 @@ function draw(){
   const {q,N,K,hs}=S,r=N.r;
   $('grid').innerHTML=Array.from({length:12},(_,i)=>i+1).map(h=>{
     const s=[...N.pts.filter(p=>p.h===h)].sort((a,b)=>norm(a.lon-N.cusps[h])-norm(b.lon-N.cusps[h])),c=hs.filter(x=>x.h===h);
-    return`<button type="button" data-h="${h}" aria-pressed="${h===S.sel}" style="grid-area:${AREA[h].join('/')}"><span class="chips">${c.map(x=>`<span class="c">${tag(x)}</span>`).join('')}${s.map(p=>`<span class="${p.d?'d':''}">${SHORT[p.i]}${p.g}.${p.l}${p.v?'?':''}</span>`).join('')}</span><span class="pn"><b>${pal(h)}</b><span>${N.hs?h+' '+SIGNS[Math.floor(N.cusps[h]/30)%12].short:''}</span></span></button>`}).join('')+
-    `<div id="mid"><div class="hx">${K.out.slice(0,3).map(x=>`<figure>${lines(x,x.r==='本'?K.mv:[])}${ROLE[x.r][1]}<b>${H[x.g].n}</b>${H[x.g].e}</figure>`).join('')}</div>${q.ask?`<p>${esc(q.ask)}</p>`:''}</div>`;
-  $('key').innerHTML='<span><span class="c">本</span> 這次的卦</span><span>日37.3＝太陽在第 37 卦三爻</span><span>紅字是設計（出生前約 88 天），其餘是意識</span>';
+    return`<button type="button" data-h="${h}" aria-pressed="${h===S.sel}" style="grid-area:${AREA[h].join('/')}"><span class="chips">${c.map(x=>`<span class="${cl(x.r)}">${tag(x)}</span>`).join('')}${s.map(p=>`<span class="${p.d?'d':''}">${SHORT[p.i]}${p.g}.${p.l}${p.v?'?':''}</span>`).join('')}</span><span class="pn"><b>${pal(h)}</b><span>${N.hs?h+' '+SIGNS[Math.floor(N.cusps[h]/30)%12].short:''}</span></span></button>`}).join('')+
+    `<div id="mid"><div class="hx">${K.out.filter(x=>MAIN.includes(x.r)).map(x=>`<figure>${lines(x,x.r==='本'?K.mv:[])}${ROLE[x.r][1]}<b>${H[x.g].n}</b>${H[x.g].e}</figure>`).join('')}</div>${q.ask?`<p>${esc(q.ask)}</p>`:''}</div>`;
+  $('key').innerHTML='<span><span class="c">本</span> 本、互、變卦</span><span><span class="c o">錯</span> 錯、覆、交卦</span><span>日37.3＝太陽在第 37 卦三爻</span><span>紅字是設計（出生前約 88 天），其餘是意識</span>';
   detail();signals();wheel();
   const cnt=[0,1].map(d=>[1,2,3,4,5,6].map(l=>N.pts.filter(p=>p.d===d&&p.l===l).length)),mx=Math.max(...cnt[0].map((x,i)=>x+cnt[1][i]));
   $('bars').innerHTML=[5,4,3,2,1,0].map(i=>`<div class="bar"><span>${POS[i]}</span><div><i style="width:${cnt[0][i]/mx*100}%"></i><i style="width:${cnt[1][i]/mx*100}%"></i></div><span>${cnt[0][i]+cnt[1][i]}${K.mv.includes(i)?' <mark>動</mark>':''}</span></div>`).join('');
   const sg=(i)=>SIGNS[Math.floor(N.pts[i].lon/30)].name,u=f=>N.vary.length?[...new Set(N.vary.map(f))].join('／'):f(r);
   const F=[['太陽',sg(0)],['月亮',N.pts[4].v&&q.unk?[...new Set([0,6,12,18,23].map(h=>SIGNS[Math.floor(lon('Moon',A.MakeTime(new Date(localToUTC(q.y,q.m,q.d,h,59*(h===23),q.tz))))/30)].name))].join('／'):sg(4)],['上升',N.hs?SIGNS[Math.floor(N.hs.asc/30)].name:'時間不詳，不算'],['類型',u(x=>TYPE[x.type])],['內在權威',u(x=>AUTH[x.auth])],['人生角色',u(x=>x.prof)],['定義',u(x=>DEFN[x.n])],['通道',N.vary.length?'時間不詳，不列':r.ch.map(c=>`${c[0]}-${c[1]} ${c[2]}`).join('、')||'無'],['宮位',N.hs?N.hs.system:'改用十二星座分格']];
   $('facts').innerHTML=F.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
-  text=['【易星盤】',`出生：${q.y}-${q.m}-${q.d} ${q.unk?'時間不詳':q.h+':'+String(q.mi).padStart(2,'0')}　${q.place}`,'問題：'+(q.ask||'（未填）'),'起卦數字：'+q.ns.join(' '),'動爻：'+(K.mv.map(i=>YN[i]+'爻').join('、')||'無'),...(K.note?[K.note]:[]),'',
-    ...hs.flatMap(x=>[`${ROLE[x.r][1]}：第${x.g}卦 ${hx(x.g)}，落「${pal(x.h)}」`,...(x.l==null?[]:['　'+H[x.g].y[x.l]]),...contact(x.g,x.l,N).map(c=>`　${c[0]}：${c[1]}`)]),'',...F.map(x=>x.join('：')),'',
+  text=['【易星盤】',`出生：${q.y}-${q.m}-${q.d} ${q.unk?'時間不詳':q.h+':'+String(q.mi).padStart(2,'0')}　${q.place}`,'問題：'+(q.ask||'（未填）'),'起卦數字：'+q.ns.join(' '),'動爻：'+(K.mv.map(i=>YN[i]+'爻').join('、')||'無'),...(K.note?[K.note]:[]),...K.out.filter(x=>!x.ls.length).map(x=>ROLE[x.r][1]+'：與本卦相同'),'',
+    ...hs.flatMap(x=>[`${ROLE[x.r][1]}：第${x.g}卦 ${hx(x.g)}，落「${pal(x.h)}」`,...(x.l==null?[]:['　'+H[x.g].y[x.l]]),...contact(x.g,x.l,N,!MAIN.includes(x.r)).map(c=>`　${c[0]}：${c[1]}`)]),'',...F.map(x=>x.join('：')),'',
     ...Array.from({length:12},(_,i)=>i+1).map(h=>`${pal(h)}：${N.pts.filter(p=>p.h===h).map(p=>(p.d?'設計':'')+PL[p.i][1]+p.g+'.'+p.l+H[p.g].e).join('、')||'無落點'}`)].join('\n');
 }
 function yaoBlock(g,l,rep){const x=H[g],k=x.l&&l!=null?x.l[l]:null;
@@ -442,17 +449,21 @@ function detail(){
   p.forEach(x=>(by[x.g+'.'+x.l]??=[]).push(x));
   $('dt').textContent=pal(h)+(N.hs?`　第 ${h} 宮`:'');
   $('ds').textContent=(N.hs?HOUSE[h][1]+'。':'出生時間不詳，改用星座分格，不對應生活領域。')+(c.length?'這次的卦落在這裡。':p.length?'':'這一格沒有行星，也沒有這次的卦。')+'點盤上其他格可以切換。';
-  $('det').innerHTML=c.map((x,i)=>`<article><h3><span class="c">${ROLE[x.r][1]}</span> ${x.g} ${hx(x.g)}</h3>${yaoBlock(x.g,x.l,c.slice(0,i).some(y=>y.g===x.g))}</article>`).join('')+
+  $('det').innerHTML=c.map((x,i)=>`<article><h3><span class="${cl(x.r)}">${ROLE[x.r][1]}</span> ${x.g} ${hx(x.g)}</h3>${yaoBlock(x.g,x.l,c.slice(0,i).some(y=>y.g===x.g))}</article>`).join('')+
    Object.values(by).map(a=>`<article><h3>${a[0].g} ${hx(a[0].g)}</h3><p class="m">${a.map(x=>`<span class="${x.d?'d':''}">${x.d?'設計':'意識'}${PL[x.i][1]}</span>`).join('、')}</p>${yaoBlock(a[0].g,a[0].l-1)}</article>`).join('');
   document.querySelectorAll('#grid>button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===h));
 }
 function signals(){
   const {hs,N,K}=S;
-  $('sn').textContent=K.mv.length?`動爻在${K.mv.map(i=>YN[i]+'爻').join('、')}。${K.note.startsWith('互卦不')?'變卦看':'互卦和變卦都看'}同一個爻位。${K.note}`:'這次沒有動爻，改看錯卦、覆卦、交卦三個角度。';
-  const V={本:'這件事現在落在',互:'過程走經',變:'照這樣走下去，走向'};
-  $('sig').innerHTML=K.out.map(o=>{const xs=hs.filter(x=>x.r===o.r),seen=new Set(),cs=xs.flatMap(x=>contact(x.g,x.l,N).map(c=>[c[0]==='同爻'&&xs.length>1?YN[x.l]+'爻同爻':c[0],c[1]])).filter(c=>!seen.has(c[1])&&seen.add(c[1]));
-    const one=cs.some(c=>c[0].includes('同爻'))?cs.filter(c=>c[0]!=='同卦'):cs,hset=[...new Set(xs.map(x=>x.h))];
-    return`<article><h3><span class="c">${ROLE[o.r][0]}</span>${hx(o.g)}</h3><div><p>${V[o.r]||'這個角度落在'}${hset.map(h=>`「${pal(h)}」${N.hs?'（'+HOUSE[h][1]+'）':''}`).join('和')}。</p>${xs.filter(x=>x.l!=null).map(x=>`<p class="yc" style="margin-top:6px">${H[x.g].y[x.l]}</p>`).join('')}</div><div>${one.map(c=>`<p><b>${c[0]}</b>　${c[1]}</p>`).join('')}</div></article>`}).join('');
+  $('sn').textContent=K.mv.length?`動爻在${K.mv.map(i=>YN[i]+'爻').join('、')}。${K.note}`:'這次沒有動爻，互卦和變卦不定義，看本卦和另外三個角度。';
+  const V={本:'這件事現在落在',互:'過程走經',變:'照這樣走下去，走向'},ben=K.out[0].g,g=r=>K.out.find(o=>o.r===r).g;
+  const same=o=>o.r==='本'?'':o.r==='覆'&&o.g===ben?'翻過來還是本卦，這次沒有對方立場的視角，改看錯卦。':o.r==='交'&&o.g===ben?'上下兩個三爻卦相同，對調後還是本卦。':o.r==='交'&&o.g===g('覆')?'這次交卦和覆卦剛好是同一卦。':'';
+  const row=o=>{const m=MAIN.includes(o.r),xs=hs.filter(x=>x.r===o.r),seen=new Set(),nt=same(o),
+      cs=xs.flatMap(x=>contact(x.g,x.l,N,!m).map(c=>[c[0]==='同爻'&&xs.length>1?YN[x.l]+'爻同爻':c[0],c[1]])).filter(c=>!seen.has(c[1])&&seen.add(c[1])),
+      one=cs.some(c=>c[0].includes('同爻'))?cs.filter(c=>c[0]!=='同卦'):cs,hset=[...new Set(xs.map(x=>x.h))];
+    return`<article><div class="hd">${lines(o,m&&o.r!=='互'?K.mv:[])}<div><h3><span class="${cl(o.r)}">${ROLE[o.r][1]}　${ROLE[o.r][0]}</span>${hx(o.g)}</h3><p class="m">${o.r==='互'&&K.note?'改由變卦的二三四爻、三四五爻組成':HOW[o.r]}</p></div></div><div>${xs.length?`<p>${V[o.r]||'這個角度落在'}${hset.map(h=>`「${pal(h)}」${N.hs?'（'+HOUSE[h][1]+'）':''}`).join('和')}。</p>`:''}${xs.map(x=>x.l==null?(m?'':`<p style="margin-top:6px">${H[x.g].d}</p>`):`<p class="yc" style="margin-top:6px">${H[x.g].y[x.l]}</p>`).join('')}</div><div>${nt?`<p>${nt}</p>`:one.map(c=>`<p><b>${c[0]}</b>　${c[1]}</p>`).join('')}</div></article>`};
+  const sec=(t,d,f)=>`<h3 class="gp">${t}<small>${d}</small></h3>`+K.out.filter(f).map(row).join('');
+  $('sig').innerHTML=sec('這件事的走勢','本卦、互卦、變卦，每次都看',o=>MAIN.includes(o.r))+sec('換個角度看','錯卦、覆卦、交卦，卡住時拿來換位思考',o=>!MAIN.includes(o.r));
 }
 function wheel(){
   const {N,hs}=S,o=N.hs?N.hs.asc:0,p=(l,r)=>{const a=(180+l-o)*DEG;return[(300+r*Math.cos(a)).toFixed(1),(300-r*Math.sin(a)).toFixed(1)]};
@@ -460,10 +471,10 @@ function wheel(){
   const tx=(l,r,t,s,x='')=>{const a=p(l,r);return`<text x="${a[0]}" y="${a[1]}" font-size="${s}" ${x}>${t}</text>`};
   let h=[290,250,214].map(r=>`<circle cx="300" cy="300" r="${r}" fill="none" stroke="var(--line)"/>`).join('');
   SIGNS.forEach((s,i)=>h+=ln(i*30,250,290,'var(--line)')+tx(i*30+15,270,s.short,15));
-  const R={本:112,互:76,變:112,錯:76,覆:112,交:76};
+  const R={本:118,互:92,變:118,錯:66,覆:40,交:66};
   WHEEL.forEach((g,i)=>{const c=hs.find(x=>x.g===g),l=302+i*5.625;h+=ln(l,214,250,'var(--line)');
-    if(c)h+=`<path d="M${p(l,214)}L${p(l,250)}A250 250 0 0 0 ${p(l+5.625,250)}L${p(l+5.625,214)}Z" fill="var(--cast)"/>`+ln(c.lon,R[c.r]+12,214,'var(--red)',2)+tx(c.lon,R[c.r],c.r,18,'font-weight="700"');
-    h+=tx(l+2.8,232,g,13,c?'style="fill:#1f1412" font-weight="700"':'')});
+    if(c)h+=`<path d="M${p(l,214)}L${p(l,250)}A250 250 0 0 0 ${p(l+5.625,250)}L${p(l+5.625,214)}Z" ${MAIN.includes(c.r)?'fill="var(--cast)"':'fill="none" stroke="var(--ink)" stroke-width="2"'}/>`+ln(c.lon,R[c.r]+12,214,'var(--red)',2)+tx(c.lon,R[c.r],c.r,18,'font-weight="700"');
+    h+=tx(l+2.8,232,g,13,c?(MAIN.includes(c.r)?'style="fill:#1f1412" ':'')+'font-weight="700"':'')});
   N.pts.forEach(x=>{const a=p(x.lon,x.d?182:201);h+=`<circle cx="${a[0]}" cy="${a[1]}" r="6" fill="var(${x.d?'--red':'--ink'})"/>`+(x.d?'':tx(x.lon,160,SHORT[x.i],14))});
   $('wheel').innerHTML=h;
 }
